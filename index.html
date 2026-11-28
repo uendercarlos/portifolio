@@ -9,477 +9,729 @@
 <meta property="og:description" content="Visão computacional, espectroscopia VIS-NIR e IA embarcada para o agronegócio, do sensor em campo ao modelo em produção.">
 <meta property="og:type" content="profile">
 <meta property="og:image" content="img/monitoramento-rio.jpg">
-<meta name="color-scheme" content="light">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232E6B3F'/%3E%3Cpath d='M8 46 C20 44 26 34 32 30 S44 14 56 16' stroke='%23F6F7F2' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a0e17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='.5' stop-color='%2300b4d8'/%3E%3Cstop offset='1' stop-color='%2306d6a0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Cpath d='M8 46 C20 44 26 34 32 30 S44 14 56 16' stroke='url(%23g)' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700&family=Playfair+Display:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
-  --paper: #F6F7F2;
-  --paper-2: #ECEFE6;
-  --ink: #17251C;
-  --muted: #56655B;
-  --leaf: #2E6B3F;
-  --leaf-dark: #1F4D2C;
-  --grain: #A87A1E;
-  --line: #D3D9CC;
-  --display: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
-  --body: 'Source Serif 4', Georgia, serif;
-  --wrap: 1180px;
+  --c-bg: #0a0e17;
+  --c-bg2: rgba(17, 24, 39, .72);
+  --c-bg3: #1a2332;
+  --c-surface: rgba(30, 41, 59, .78);
+  --c-border: #2a3a50;
+  --c-text: #e2e8f0;
+  --c-text-muted: #94a3b8;
+  --c-text-dim: #64748b;
+  --c-accent: #06d6a0;
+  --c-accent2: #00b4d8;
+  --c-accent3: #7c3aed;
+  --c-warm: #f59e0b;
+  --c-rose: #f43f5e;
+  --spectrum: linear-gradient(90deg, #7c3aed, #3b82f6, #00b4d8, #06d6a0, #facc15, #f59e0b, #f43f5e);
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --transition: .3s cubic-bezier(.4,0,.2,1);
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--body);
-  font-size: 1.125rem;
+  font-family: var(--font-body);
+  background: var(--c-bg);
+  color: var(--c-text);
   line-height: 1.65;
-  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
+a { color: var(--c-accent); text-decoration: none; transition: var(--transition); }
+a:hover { color: var(--c-accent2); }
 img { max-width: 100%; height: auto; display: block; }
-a { color: var(--leaf); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-a:hover { color: var(--leaf-dark); }
-:focus-visible { outline: 3px solid var(--grain); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3, h4 { font-family: var(--display); color: var(--ink); margin: 0; font-weight: 700; }
-p { margin: 0 0 1em; }
+:focus-visible { outline: 2px solid var(--c-accent2); outline-offset: 3px; border-radius: 4px; }
 
-.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
-
-/* ── Nav ── */
-.nav {
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(246, 247, 242, .92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+/* ── Ruído e luzes espectrais de fundo ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999;
 }
-.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.nav-name { font-family: var(--display); font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none; letter-spacing: -.01em; }
-.nav-links { display: flex; gap: 26px; list-style: none; margin: 0; padding: 0; }
-.nav-links a { font-family: var(--display); font-size: .95rem; color: var(--muted); text-decoration: none; }
-.nav-links a:hover, .nav-links a.is-active { color: var(--leaf); }
-.nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-family: var(--display); font-size: .95rem; color: var(--ink); cursor: pointer; }
+.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.aurora span {
+  position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%;
+  filter: blur(90px); opacity: .17; mix-blend-mode: screen;
+  animation: drift 28s ease-in-out infinite alternate;
+}
+.aurora span:nth-child(1) { background: #7c3aed; top: -12vmax; left: -10vmax; }
+.aurora span:nth-child(2) { background: #00b4d8; top: 30vh; right: -16vmax; animation-duration: 34s; animation-delay: -8s; }
+.aurora span:nth-child(3) { background: #06d6a0; bottom: -18vmax; left: 20vw; animation-duration: 40s; animation-delay: -14s; }
+.aurora span:nth-child(4) { background: #f43f5e; top: 60vh; left: -14vmax; opacity: .09; animation-duration: 46s; animation-delay: -20s; }
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(8vw, -6vh) scale(1.15); }
+  100% { transform: translate(-6vw, 8vh) scale(.92); }
+}
+.cursor-glow {
+  position: fixed; width: 520px; height: 520px; border-radius: 50%;
+  pointer-events: none; z-index: 0; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(124,58,237,.10), rgba(0,180,216,.06) 35%, transparent 65%);
+  opacity: 0; transition: opacity .4s;
+}
+@media (pointer: fine) { .cursor-glow { opacity: 1; } }
+
+/* ── Navegação ── */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  background: rgba(10,14,23,.78);
+  border-bottom: 1px solid var(--c-border);
+}
+.nav::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: var(--spectrum); opacity: .55;
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 64px;
+}
+.nav-logo { font-family: var(--font-mono); font-weight: 500; font-size: 14px; color: var(--c-accent); letter-spacing: .5px; }
+.nav-logo span { color: var(--c-text-dim); }
+.nav-links { display: flex; gap: 4px; }
+.nav-links a {
+  font-size: 13px; font-weight: 500; color: var(--c-text-muted);
+  padding: 6px 12px; border-radius: 6px;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--c-accent); background: rgba(6,214,160,.08); }
+.nav-toggle { display: none; background: none; border: none; color: var(--c-text); cursor: pointer; padding: 8px; }
+.nav-toggle svg { width: 24px; height: 24px; }
 
 /* ── Hero ── */
-.hero { padding: 72px 0 0; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 56px; align-items: end; }
-.hero-role { font-family: var(--display); font-weight: 600; font-size: 1.2rem; color: var(--leaf); margin-bottom: 14px; }
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  position: relative; overflow: hidden;
+  padding: 110px 24px 70px;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 40%, rgba(6,214,160,.10) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 30%, rgba(0,180,216,.09) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 40% at 60% 85%, rgba(124,58,237,.10) 0%, transparent 50%);
+}
+.hero-grid-lines {
+  position: absolute; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(6,214,160,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6,214,160,.045) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, black, transparent);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, black, transparent);
+}
+.circuit { position: absolute; left: 0; bottom: 0; width: 60%; height: 70%; z-index: 0; opacity: .5; pointer-events: none; }
+.circuit path { fill: none; stroke: rgba(6,214,160,.16); stroke-width: 1.4; }
+.circuit .pulse { stroke-width: 2.2; stroke-dasharray: 18 400; stroke-linecap: round; animation: flow 6s linear infinite; }
+.circuit .pulse.p1 { stroke: #06d6a0; }
+.circuit .pulse.p2 { stroke: #00b4d8; animation-duration: 7.5s; animation-delay: -2s; }
+.circuit .pulse.p3 { stroke: #7c3aed; animation-duration: 9s; animation-delay: -4s; }
+.circuit circle { fill: rgba(6,214,160,.35); }
+@keyframes flow { from { stroke-dashoffset: 418; } to { stroke-dashoffset: 0; } }
+
+.hero-layout {
+  position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; width: 100%;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; align-items: center;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(6,214,160,.1); border: 1px solid rgba(6,214,160,.25);
+  border-radius: 100px; padding: 6px 16px; margin-bottom: 24px;
+  font-size: 13px; font-weight: 600; color: var(--c-accent);
+  animation: fadeUp .8s ease both;
+}
+.hero-badge::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--c-accent); box-shadow: 0 0 12px var(--c-accent); animation: pulse 2s ease infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .hero h1 {
-  font-size: clamp(3.1rem, 7.6vw, 6.4rem);
-  font-weight: 800;
-  font-variation-settings: 'wdth' 84;
-  line-height: .95;
-  letter-spacing: -.012em;
-  margin-bottom: 28px;
+  font-family: var(--font-display); font-size: clamp(2.8rem, 6vw, 5rem);
+  font-weight: 800; line-height: 1.06; letter-spacing: -.02em;
+  margin-bottom: 20px; animation: fadeUp .8s ease .1s both;
 }
-.hero-lede { font-size: 1.3rem; line-height: 1.55; max-width: 34ch; color: var(--ink); margin-bottom: 32px; }
-.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero h1 .gradient {
+  background: linear-gradient(90deg, #7c3aed, #3b82f6, #00b4d8, #06d6a0, #facc15, #f59e0b, #f43f5e, #7c3aed);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  animation: spectralShift 10s linear infinite;
+  filter: drop-shadow(0 0 24px rgba(124,58,237,.25));
+}
+@keyframes spectralShift { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+.hero-subtitle {
+  font-size: clamp(1rem, 2vw, 1.2rem); color: var(--c-text-muted);
+  max-width: 560px; line-height: 1.7; margin-bottom: 30px;
+  animation: fadeUp .8s ease .2s both;
+}
+.hero-subtitle strong { color: var(--c-text); font-weight: 600; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; animation: fadeUp .8s ease .25s both; }
 .btn {
-  display: inline-block; font-family: var(--display); font-weight: 600; font-size: 1rem;
-  padding: 12px 22px; border-radius: 999px; text-decoration: none; border: 1.5px solid var(--leaf);
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-body); font-weight: 600; font-size: 14px;
+  padding: 12px 24px; border-radius: 100px; cursor: pointer; border: 1px solid transparent;
 }
-.btn-solid { background: var(--leaf); color: var(--paper); }
-.btn-solid:hover { background: var(--leaf-dark); border-color: var(--leaf-dark); color: var(--paper); }
-.btn-line { color: var(--leaf); }
-.btn-line:hover { background: var(--paper-2); }
+.btn-primary {
+  color: #04121a; background: linear-gradient(135deg, var(--c-accent), var(--c-accent2));
+  box-shadow: 0 8px 30px -8px rgba(6,214,160,.55);
+}
+.btn-primary:hover { color: #04121a; transform: translateY(-2px); box-shadow: 0 14px 40px -8px rgba(0,180,216,.6); }
+.btn-ghost { color: var(--c-text); border-color: var(--c-border); background: rgba(30,41,59,.5); }
+.btn-ghost:hover { color: var(--c-accent); border-color: var(--c-accent); }
+.hero-stats { display: flex; gap: 36px; flex-wrap: wrap; animation: fadeUp .8s ease .3s both; }
+.hero-stat-value { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--c-accent); line-height: 1; text-shadow: 0 0 24px rgba(6,214,160,.35); }
+.hero-stat:nth-child(2) .hero-stat-value { color: var(--c-accent2); text-shadow: 0 0 24px rgba(0,180,216,.35); }
+.hero-stat:nth-child(3) .hero-stat-value { color: #a78bfa; text-shadow: 0 0 24px rgba(124,58,237,.4); }
+.hero-stat:nth-child(4) .hero-stat-value { color: var(--c-warm); text-shadow: 0 0 24px rgba(245,158,11,.35); }
+.hero-stat-label { font-size: 13px; color: var(--c-text-dim); margin-top: 6px; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 
-.datasheet { border-top: 2px solid var(--ink); margin: 0; }
-.datasheet div { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-.datasheet dt { color: var(--muted); font-size: 1rem; }
-.datasheet dd { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.05rem; text-align: right; font-variant-numeric: tabular-nums; }
-.datasheet dd.big { font-size: 1.6rem; font-weight: 700; line-height: 1; }
+/* Cena 3D */
+.stage { position: relative; height: min(68vh, 600px); min-height: 380px; animation: fadeIn 1.4s ease .2s both; touch-action: pan-y; }
+.stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; cursor: grab; }
+.stage-label {
+  position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none;
+  font-family: var(--font-mono); font-size: 11px; color: var(--c-text);
+  background: rgba(10,14,23,.72); border: 1px solid rgba(0,180,216,.45);
+  padding: 4px 10px; border-radius: 100px; white-space: nowrap;
+  box-shadow: 0 0 18px rgba(0,180,216,.25);
+  transition: opacity .3s; opacity: 0;
+}
+.stage-label::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 8px var(--c-accent); }
+.stage.ready .stage-label { opacity: 1; }
+.stage-hint { position: absolute; right: 8px; bottom: 6px; font-size: 12px; color: var(--c-text-dim); }
+.stage.no3d { display: none; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* ── Spectrum band ── */
-.spectrum { margin: 64px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper-2); padding: 28px 0 0; }
-.spec-plot { position: relative; height: 190px; }
+/* ── Faixa espectral ── */
+.spectrum-band { position: relative; padding: 36px 24px 24px; border-top: 1px solid var(--c-border); border-bottom: 1px solid var(--c-border); background: rgba(10,14,23,.6); }
+.spectrum-inner { max-width: 1200px; margin: 0 auto; }
+.spec-plot { position: relative; height: 170px; }
 .spec-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.spec-zone { position: absolute; top: 6px; font-family: var(--display); font-size: .85rem; color: var(--muted); }
+.spec-curve { stroke-dasharray: 2600; stroke-dashoffset: 2600; filter: drop-shadow(0 0 6px rgba(124,58,237,.7)) drop-shadow(0 0 14px rgba(0,180,216,.45)); }
+.spec-fill { opacity: 0; transition: opacity 1s ease 1.6s; }
+.spectrum-band.on .spec-curve { animation: draw 2.4s cubic-bezier(.45,.05,.2,1) forwards; }
+.spectrum-band.on .spec-fill { opacity: 1; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.spec-zone { position: absolute; top: 4px; font-family: var(--font-mono); font-size: 11px; color: var(--c-text-dim); }
 .spec-zone.vis { left: 8px; }
 .spec-zone.nir { left: calc(50% + 10px); }
-.spec-axis { position: relative; height: 22px; margin-top: 8px; font-family: var(--display); font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.spec-axis { position: relative; height: 20px; margin-top: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--c-text-dim); }
 .spec-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .spec-axis span:first-child { transform: none; }
 .spec-axis span:last-child { transform: translateX(-100%); }
-.spectrum figcaption { font-size: .9rem; color: var(--muted); padding: 12px 0 16px; }
-.curve { stroke-dasharray: 2600; stroke-dashoffset: 2600; animation: draw 2.2s cubic-bezier(.45,.05,.2,1) .3s forwards; }
-.curve-fill { opacity: 0; animation: fade .8s ease 2.1s forwards; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes fade { to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .curve { animation: none; stroke-dashoffset: 0; }
-  .curve-fill { animation: none; opacity: 1; }
-  html { scroll-behavior: auto; }
-}
+.spec-caption { font-size: 13px; color: var(--c-text-dim); margin-top: 10px; }
 
-/* ── Sections ── */
-.section { padding: 96px 0; border-bottom: 1px solid var(--line); }
-.section-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; margin-bottom: 48px; align-items: end; }
-.section-head h2 { font-size: clamp(2rem, 3.6vw, 2.9rem); letter-spacing: -.02em; line-height: 1.05; font-variation-settings: 'wdth' 85; }
-.section-head p { color: var(--muted); max-width: 60ch; margin: 0; }
+/* ── Seções ── */
+.section { padding: 90px 24px; position: relative; }
+.section.alt { background: var(--c-bg2); }
+.section-inner { max-width: 1200px; margin: 0 auto; }
+.section-label { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--c-accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.section-title { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; margin-bottom: 48px; line-height: 1.15; }
+.section-title .thin { font-weight: 400; color: var(--c-text-muted); }
+.section-divider { width: 64px; height: 3px; border-radius: 3px; background: var(--spectrum); margin: 12px 0 0; box-shadow: 0 0 14px rgba(0,180,216,.5); }
+
+/* Cartões com luz e inclinação 3D */
+.fx-card { position: relative; overflow: hidden; transform-style: preserve-3d; transition: transform .25s ease, border-color .3s, box-shadow .3s; }
+.fx-card::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(124,58,237,.20), rgba(0,180,216,.10) 30%, transparent 60%);
+  opacity: 0; transition: opacity .3s;
+}
+.fx-card:hover::after { opacity: 1; }
+.fx-card:hover { border-color: rgba(0,180,216,.7) !important; box-shadow: 0 0 0 1px rgba(124,58,237,.25), 0 22px 50px -24px rgba(0,180,216,.55); }
 
 /* ── Sobre ── */
-.about { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 64px; }
-.about-text p { max-width: 64ch; }
-.focus h3 { font-size: 1.15rem; margin-bottom: 4px; }
-.focus p { color: var(--muted); font-size: 1rem; margin: 0; }
-.focus > div { padding: 18px 0; border-top: 1px solid var(--line); }
-.focus > div:first-child { border-top: 2px solid var(--ink); }
-.tools { margin-top: 56px; }
-.tools h3 { font-size: 1.15rem; margin-bottom: 14px; }
-.tools dl { margin: 0; display: grid; grid-template-columns: 220px 1fr; border-top: 1px solid var(--line); }
-.tools dt, .tools dd { padding: 10px 0; border-bottom: 1px solid var(--line); margin: 0; }
-.tools dt { font-family: var(--display); font-weight: 600; font-size: 1rem; }
-.tools dd { color: var(--muted); font-size: 1rem; }
+.about-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; }
+.about-text p { color: var(--c-text-muted); margin-bottom: 16px; font-size: 15px; }
+.about-text p:first-child { color: var(--c-text); font-size: 16px; }
+.about-cards { display: grid; gap: 16px; }
+.about-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 20px; }
+.about-card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px; }
+.about-card-icon.green { background: rgba(6,214,160,.12); }
+.about-card-icon.blue { background: rgba(0,180,216,.12); }
+.about-card-icon.purple { background: rgba(124,58,237,.14); }
+.about-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.about-card p { font-size: 13px; color: var(--c-text-dim); line-height: 1.5; }
 
-/* ── Trajetória ── */
-.jobs { list-style: none; margin: 0; padding: 0; }
-.job { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; padding: 36px 0; border-top: 1px solid var(--line); }
-.job:first-child { border-top: 2px solid var(--ink); }
-.job-when { font-family: var(--display); font-weight: 600; font-size: 1.05rem; color: var(--leaf); font-variant-numeric: tabular-nums; }
-.job-when small { display: block; font-weight: 400; color: var(--muted); font-size: .9rem; margin-top: 4px; }
-.job h3 { font-size: 1.5rem; letter-spacing: -.01em; }
-.job-org { font-family: var(--display); font-size: 1.05rem; color: var(--muted); margin: 2px 0 14px; }
-.job-body p, .job-body li { max-width: 68ch; }
-.job-body ul { margin: 0 0 1em; padding-left: 1.1em; }
-.job-body li { margin-bottom: 6px; }
-.job-body li::marker { color: var(--grain); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 4px 0 0; }
-.chips li { font-family: var(--display); font-size: .9rem; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); max-width: none; margin: 0; }
-.subrole { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--line); display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
-.subrole h4 { font-size: 1.15rem; margin-bottom: 6px; }
+/* ── Experiência ── */
+.timeline { position: relative; padding-left: 32px; }
+.timeline::before {
+  content: ''; position: absolute; left: 7px; top: 8px; bottom: 0; width: 2px;
+  background: linear-gradient(to bottom, #06d6a0, #00b4d8, #7c3aed, #f59e0b, transparent);
+  box-shadow: 0 0 12px rgba(0,180,216,.5);
+}
+.timeline-item { position: relative; margin-bottom: 52px; }
+.timeline-dot { position: absolute; left: -32px; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--c-bg); border: 3px solid var(--c-accent); z-index: 1; box-shadow: 0 0 12px var(--c-accent); }
+.timeline-item:nth-child(2) .timeline-dot { border-color: var(--c-accent2); box-shadow: 0 0 12px var(--c-accent2); }
+.timeline-item:nth-child(3) .timeline-dot { border-color: var(--c-accent3); box-shadow: 0 0 12px var(--c-accent3); }
+.timeline-item:nth-child(4) .timeline-dot { border-color: var(--c-warm); box-shadow: 0 0 12px var(--c-warm); }
+.timeline-item.current .timeline-dot::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--c-accent); animation: ping 2s ease-out infinite; }
+@keyframes ping { from { transform: scale(.5); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+.timeline-header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.timeline-role { font-size: 19px; font-weight: 700; }
+.timeline-company { font-size: 14px; color: var(--c-accent); font-weight: 600; }
+.timeline-now { font-size: 11px; font-weight: 600; color: #04121a; background: var(--c-accent); padding: 2px 10px; border-radius: 100px; }
+.timeline-meta { font-size: 13px; color: var(--c-text-dim); margin-bottom: 12px; }
+.timeline-desc { font-size: 14.5px; color: var(--c-text-muted); margin-bottom: 14px; line-height: 1.65; max-width: 760px; }
+.timeline-list { list-style: none; margin: 0 0 16px; max-width: 780px; }
+.timeline-list li { position: relative; padding-left: 20px; font-size: 14px; color: var(--c-text-muted); margin-bottom: 8px; line-height: 1.6; }
+.timeline-list li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 8px; height: 8px; border-radius: 2px; background: var(--spectrum); transform: rotate(45deg); }
+.timeline-list strong { color: var(--c-text); font-weight: 600; }
+.project-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.project-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--c-surface); border: 1px solid var(--c-border);
+  border-radius: 100px; padding: 5px 14px; font-size: 12px; color: var(--c-text-muted); transition: var(--transition);
+}
+.project-chip:hover { border-color: var(--c-accent); color: var(--c-accent); background: rgba(6,214,160,.06); }
+.project-chip::before { content: '◆'; font-size: 6px; color: var(--c-accent); }
+.subrole {
+  margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: center;
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 20px;
+}
+.subrole h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.subrole p { font-size: 14px; color: var(--c-text-muted); }
 .subrole figure { margin: 0; }
-.subrole figcaption { font-size: .85rem; color: var(--muted); margin-top: 6px; }
-.subrole img { border-radius: 6px; }
+.subrole img { border-radius: var(--radius-sm); border: 1px solid var(--c-border); }
+.subrole figcaption { font-size: 12px; color: var(--c-text-dim); margin-top: 6px; }
 
 /* ── Protótipos ── */
-.gallery { columns: 3 300px; column-gap: 28px; }
-.shot { break-inside: avoid; margin: 0 0 32px; }
-.shot button { all: unset; display: block; cursor: zoom-in; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
-.shot button:focus-visible { outline: 3px solid var(--grain); outline-offset: 3px; }
-.shot figcaption { margin-top: 10px; font-size: 1rem; }
-.shot figcaption strong { font-family: var(--display); font-weight: 700; display: block; font-size: 1.1rem; }
-.shot figcaption span { color: var(--muted); }
-
-dialog.lightbox { border: 0; padding: 0; max-width: min(94vw, 1300px); background: transparent; }
-dialog.lightbox::backdrop { background: rgba(23, 37, 28, .86); }
-.lightbox img { max-height: 82vh; width: auto; margin: 0 auto; border-radius: 6px; }
-.lightbox-bar { display: flex; justify-content: space-between; gap: 16px; align-items: center; color: var(--paper); margin-top: 12px; font-size: 1rem; }
-.lightbox-bar button { font-family: var(--display); font-size: 1rem; background: var(--paper); color: var(--ink); border: 0; border-radius: 999px; padding: 8px 18px; cursor: pointer; }
-
-/* ── Registros ── */
-.reg-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
-.reg { display: grid; grid-template-columns: minmax(0, 2.2fr) 110px 210px; gap: 28px; padding: 18px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-.reg h3 { font-size: 1.15rem; }
-.reg .kind { font-family: var(--display); font-size: .9rem; color: var(--leaf); }
-.reg p { margin: 4px 0 0; color: var(--muted); font-size: 1rem; max-width: 70ch; }
-.reg .year { font-family: var(--display); font-variant-numeric: tabular-nums; color: var(--ink); }
-.reg .code { font-size: .92rem; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
-details.more { margin-top: 0; }
-details.more summary {
-  list-style: none; cursor: pointer; font-family: var(--display); font-weight: 600; color: var(--leaf);
-  padding: 18px 0; display: inline-block;
-}
-details.more summary::-webkit-details-marker { display: none; }
-details.more summary::before { content: '+ '; }
-details.more[open] summary::before { content: '− '; }
-details.more .reg-list { border-top: 0; }
-
-/* ── Publicações ── */
-.pubs { display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: 40px; }
-.pub-year { font-family: var(--display); font-weight: 800; font-size: 2rem; color: var(--leaf); line-height: 1; padding-top: 22px; border-top: 2px solid var(--ink); font-variation-settings: 'wdth' 80; }
-.pub-group { list-style: none; margin: 0 0 40px; padding: 0; border-top: 2px solid var(--ink); }
-.pub-group li { padding: 18px 0; border-bottom: 1px solid var(--line); }
-.pub-group h3 { font-family: var(--body); font-weight: 600; font-size: 1.12rem; line-height: 1.4; }
-.pub-venue { font-family: var(--display); font-size: .95rem; color: var(--grain); margin: 2px 0 4px; }
-.pub-group p { margin: 0; color: var(--muted); font-size: 1rem; max-width: 72ch; }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.shot { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 12px; margin: 0; }
+.shot.wide { grid-column: span 2; }
+.shot.tall { grid-row: span 2; }
+.shot-btn { all: unset; display: block; width: 100%; box-sizing: border-box; cursor: zoom-in; border-radius: var(--radius-sm); overflow: hidden; background: #05080e; position: relative; }
+.shot-btn:focus-visible { outline: 2px solid var(--c-accent2); outline-offset: 3px; }
+.shot-btn img { width: 100%; height: 260px; object-fit: cover; transition: transform .6s ease; }
+.shot.tall .shot-btn img { height: 560px; }
+.shot:hover .shot-btn img { transform: scale(1.04); }
+.shot-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(10,14,23,.6)); pointer-events: none; }
+.shot figcaption { padding: 12px 6px 4px; }
+.shot figcaption strong { display: block; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.shot figcaption span { font-size: 13px; color: var(--c-text-dim); line-height: 1.5; display: block; }
+dialog.lightbox { border: 0; padding: 0; max-width: min(94vw, 1300px); background: transparent; margin: auto; }
+dialog.lightbox::backdrop { background: rgba(5,8,14,.9); backdrop-filter: blur(6px); }
+.lightbox img { max-height: 82vh; width: auto; margin: 0 auto; border-radius: var(--radius-sm); box-shadow: 0 0 60px rgba(0,180,216,.25); }
+.lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px; color: var(--c-text); font-size: 14px; }
+.lightbox-bar button { font-family: var(--font-body); font-weight: 600; font-size: 14px; color: #04121a; background: var(--c-accent); border: 0; border-radius: 100px; padding: 8px 18px; cursor: pointer; }
 
 /* ── Formação ── */
-.edu { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-.edu article { border-top: 2px solid var(--ink); padding-top: 20px; }
-.edu h3 { font-size: 1.45rem; letter-spacing: -.01em; }
-.edu-meta { font-family: var(--display); color: var(--muted); margin: 4px 0 14px; }
-.scores { margin-top: 56px; }
-.scores h3, .certs h3 { font-size: 1.15rem; margin-bottom: 14px; }
-.scores table, .certs table { width: 100%; border-collapse: collapse; font-size: 1rem; }
-.scores th, .scores td, .certs th, .certs td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
-.scores thead th, .certs thead th { font-family: var(--display); font-weight: 600; color: var(--muted); font-size: .9rem; border-bottom: 2px solid var(--ink); }
-.scores td.num, .certs td.num { font-variant-numeric: tabular-nums; }
-.scores td.grade { font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--leaf); }
-.certs { margin-top: 56px; }
+.edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.edu-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-lg); padding: 32px; }
+.edu-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--spectrum); }
+.edu-degree { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.edu-institution { font-size: 14px; color: var(--c-accent); font-weight: 600; margin-bottom: 4px; }
+.edu-period { font-size: 13px; color: var(--c-text-dim); margin-bottom: 12px; }
+.edu-desc { font-size: 14px; color: var(--c-text-muted); line-height: 1.6; }
+.edu-tag { display: inline-block; margin-left: 6px; font-family: var(--font-body); font-size: 11px; font-weight: 600; color: #04121a; background: var(--c-accent); padding: 1px 9px; border-radius: 100px; vertical-align: 3px; }
+.sub-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin: 48px 0 18px; }
+.scores-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.score-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 24px; text-align: center; }
+.score-value { font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; background: linear-gradient(135deg, var(--c-accent), var(--c-accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; }
+.score-subject { font-size: 14px; font-weight: 600; margin-top: 8px; }
+.score-meta { font-size: 11px; color: var(--c-text-dim); margin-top: 4px; }
+
+/* ── Competências e hardware ── */
+.skills-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.skill-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 24px; text-align: center; }
+.skill-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+.skill-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.skill-sub { font-size: 12px; color: var(--c-text-dim); }
+.hw-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.hw-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 20px 16px; text-align: center; }
+.hw-card svg { width: 100%; height: 86px; margin-bottom: 10px; overflow: visible; }
+.hw-card svg .ln { fill: none; stroke: var(--c-accent2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hw-card svg .gold { fill: #f2c14e; }
+.hw-card svg .chip { fill: #0f1724; stroke: #475569; stroke-width: 1.2; }
+.hw-card svg .led { fill: var(--c-accent); animation: blink 1.6s ease-in-out infinite; }
+.hw-card svg .fan { transform-origin: center; transform-box: fill-box; animation: spin 2.4s linear infinite; }
+.hw-card svg .wave { fill: none; stroke: #a78bfa; stroke-width: 1.8; animation: waveOut 2s ease-out infinite; }
+.hw-card svg .wave.w2 { animation-delay: .5s; }
+.hw-card svg .wave.w3 { animation-delay: 1s; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes waveOut { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+.hw-name { font-size: 14px; font-weight: 600; }
+.hw-sub { font-size: 12px; color: var(--c-text-dim); margin-top: 2px; }
+
+/* ── Projetos ── */
+.projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.project-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 24px; }
+.project-card[hidden] { display: none; }
+.project-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 12px; }
+.project-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--c-accent); background: rgba(6,214,160,.1); padding: 3px 10px; border-radius: 100px; white-space: nowrap; }
+.project-tag.cv { color: var(--c-accent2); background: rgba(0,180,216,.1); }
+.project-tag.iot { color: var(--c-warm); background: rgba(245,158,11,.1); }
+.project-tag.ml { color: #a78bfa; background: rgba(124,58,237,.14); }
+.project-period { font-size: 11px; color: var(--c-text-dim); font-family: var(--font-mono); }
+.project-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; line-height: 1.35; }
+.project-card p { font-size: 13px; color: var(--c-text-dim); line-height: 1.55; }
+.project-reg { margin-top: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--c-text-dim); }
+.projects-toggle { display: flex; justify-content: center; margin-top: 32px; }
+.btn-toggle { background: var(--c-surface); border: 1px solid var(--c-border); color: var(--c-accent); font-family: var(--font-body); font-size: 14px; font-weight: 600; padding: 10px 28px; border-radius: 100px; cursor: pointer; transition: var(--transition); }
+.btn-toggle:hover { background: rgba(6,214,160,.1); border-color: var(--c-accent); }
+
+/* ── Publicações ── */
+.pub-list { display: flex; flex-direction: column; gap: 12px; }
+.pub-item { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 20px 24px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; transition: var(--transition); }
+.pub-item:hover { border-color: var(--c-accent2); transform: translateX(4px); }
+.pub-num { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--c-accent); opacity: .45; min-width: 36px; text-align: center; }
+.pub-info h4 { font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 4px; }
+.pub-info p { font-size: 12.5px; color: var(--c-text-dim); line-height: 1.5; }
+.pub-journal { font-family: var(--font-mono); font-size: 11px; color: var(--c-accent2); text-align: right; max-width: 210px; }
+.pub-date { font-size: 11px; color: var(--c-text-dim); display: block; margin-top: 2px; }
+
+/* ── Certificações ── */
+.certs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.cert-item { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-sm); padding: 16px 20px; display: flex; gap: 14px; align-items: center; }
+.cert-logo { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; background: var(--c-bg3); color: var(--c-accent); }
+.cert-logo.nvidia { background: rgba(118,185,0,.12); color: #76b900; }
+.cert-logo.udemy { background: rgba(165,94,234,.12); color: #a55eea; }
+.cert-logo.ibm { background: rgba(0,180,216,.12); color: #00b4d8; }
+.cert-logo.other { background: rgba(6,214,160,.08); color: var(--c-accent); }
+.cert-info h4 { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.cert-info p { font-size: 11px; color: var(--c-text-dim); margin-top: 2px; }
 
 /* ── Contato ── */
-.contact { padding: 96px 0 40px; }
-.contact h2 { font-size: clamp(2.2rem, 5vw, 3.8rem); letter-spacing: -.025em; line-height: 1; font-variation-settings: 'wdth' 80; margin-bottom: 18px; }
-.contact-lede { font-size: 1.25rem; max-width: 46ch; }
-.contact-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 64px; }
-.footnote { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: .92rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
-.footnote a { color: var(--muted); }
-
-/* ── Responsive ── */
-@media (max-width: 980px) {
-  .hero-grid, .about, .section-head, .edu { grid-template-columns: 1fr; gap: 36px; }
-  .section-head { gap: 14px; }
-  .job { grid-template-columns: 1fr; gap: 10px; }
-  .subrole { grid-template-columns: 1fr; }
-  .reg { grid-template-columns: minmax(0, 1fr) auto; }
-  .reg .code { grid-column: 1 / -1; text-align: left; }
-  .pubs { grid-template-columns: 1fr; }
-  .pub-year { border-top: 0; padding-top: 0; margin-bottom: 12px; }
+.contact { position: relative; padding: 100px 24px 48px; text-align: center; overflow: hidden; border-top: 1px solid var(--c-border); }
+.contact::before {
+  content: ''; position: absolute; left: 50%; top: -220px; width: 900px; height: 440px; transform: translateX(-50%);
+  background: conic-gradient(from 180deg at 50% 50%, #7c3aed, #00b4d8, #06d6a0, #facc15, #f43f5e, #7c3aed);
+  filter: blur(120px); opacity: .22; pointer-events: none;
 }
-@media (max-width: 760px) {
-  .nav-toggle { display: block; }
-  .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line); padding: 8px 16px 16px; }
+.contact h2 { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; margin-bottom: 12px; position: relative; }
+.contact-lede { color: var(--c-text-muted); font-size: 16px; margin-bottom: 28px; position: relative; }
+.contact-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 56px; position: relative; }
+.footnote { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--c-text-dim); border-top: 1px solid var(--c-border); padding-top: 20px; position: relative; }
+.footnote a { color: var(--c-text-dim); text-decoration: underline; text-underline-offset: 3px; }
+.footnote a:hover { color: var(--c-accent); }
+
+/* ── Revelar ao rolar ── */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── Responsivo ── */
+@media (max-width: 1060px) {
+  .nav-links { display: none; position: fixed; top: 64px; left: 0; right: 0; background: rgba(10,14,23,.97); backdrop-filter: blur(20px); flex-direction: column; padding: 12px 16px 16px; gap: 2px; border-bottom: 1px solid var(--c-border); }
   .nav-links.open { display: flex; }
-  .nav-links a { display: block; padding: 10px 0; font-size: 1.05rem; }
-  .wrap { padding: 0 16px; }
-  .hero { padding-top: 44px; }
-  .section { padding: 64px 0; }
-  .tools dl { grid-template-columns: 1fr; }
-  .spec-plot { height: 130px; }
+  .nav-links a { font-size: 15px; padding: 10px 12px; }
+  .nav-toggle { display: block; }
+  .hw-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 900px) {
+  .hero { padding-top: 96px; min-height: auto; }
+  .hero-layout { grid-template-columns: 1fr; }
+  .stage { height: 380px; min-height: 0; }
+  .circuit { width: 100%; }
+  .about-grid, .edu-grid { grid-template-columns: 1fr; }
+  .skills-container { grid-template-columns: repeat(2, 1fr); }
+  .scores-grid { grid-template-columns: repeat(2, 1fr); }
+  .projects-grid { grid-template-columns: 1fr; }
+  .gallery { grid-template-columns: 1fr 1fr; }
+  .shot.wide { grid-column: span 2; }
+  .shot.tall { grid-row: span 1; }
+  .shot.tall .shot-btn img { height: 260px; object-position: center 35%; }
+  .subrole { grid-template-columns: 1fr; }
+  .pub-item { grid-template-columns: 1fr; gap: 8px; }
+  .pub-num { display: none; }
+  .pub-journal { text-align: left; max-width: none; }
+}
+@media (max-width: 640px) {
+  .section { padding: 64px 16px; }
+  .hero { padding: 92px 16px 48px; }
+  .hero-stats { gap: 22px; }
+  .hero-stat-value { font-size: 1.8rem; }
+  .stage { height: 330px; }
+  .gallery { grid-template-columns: 1fr; }
+  .shot.wide { grid-column: span 1; }
+  .hw-grid { grid-template-columns: repeat(2, 1fr); }
+  .certs-grid { grid-template-columns: 1fr; }
+  .spec-plot { height: 120px; }
   .spec-axis .minor { display: none; }
-  .tools dt { border-bottom: 0; padding-bottom: 0; }
-  .scores table, .certs table { font-size: .95rem; }
+  .spectrum-band { padding: 28px 16px 20px; }
+  .contact { padding: 72px 16px 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+  .reveal { opacity: 1; transform: none; }
+  .spec-curve { stroke-dashoffset: 0; }
+  .spec-fill { opacity: 1; }
+  html { scroll-behavior: auto; }
 }
 </style>
 </head>
 <body>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="nav-name" href="#topo">Uender Carlos Barbosa</a>
-    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="#sobre">Sobre</a></li>
-      <li><a href="#trajetoria">Trajetória</a></li>
-      <li><a href="#prototipos">Protótipos</a></li>
-      <li><a href="#registros">Registros</a></li>
-      <li><a href="#publicacoes">Publicações</a></li>
-      <li><a href="#formacao">Formação</a></li>
-      <li><a href="#contato">Contato</a></li>
-    </ul>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<!-- NAVEGAÇÃO -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#topo" class="nav-logo">uender<span>.dev</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#sobre">Sobre</a>
+      <a href="#experiencia">Experiência</a>
+      <a href="#prototipos">Protótipos</a>
+      <a href="#formacao">Formação</a>
+      <a href="#competencias">Competências</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#publicacoes">Publicações</a>
+      <a href="#certificacoes">Certificações</a>
+      <a href="#contato">Contato</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="topo">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <svg class="circuit" viewBox="0 0 700 420" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+    <path d="M0 330 H120 L160 290 H300 L340 250 H520"/>
+    <path d="M0 380 H200 L240 340 H420 L460 300 H640"/>
+    <path d="M60 420 V360 L100 320 H180"/>
+    <path d="M0 250 H80 L120 210 H260"/>
+    <path class="pulse p1" d="M0 330 H120 L160 290 H300 L340 250 H520"/>
+    <path class="pulse p2" d="M0 380 H200 L240 340 H420 L460 300 H640"/>
+    <path class="pulse p3" d="M0 250 H80 L120 210 H260"/>
+    <circle cx="520" cy="250" r="4"/><circle cx="640" cy="300" r="4"/><circle cx="260" cy="210" r="4"/><circle cx="180" cy="320" r="4"/>
+  </svg>
+
+  <div class="hero-layout">
+    <div class="hero-content">
+      <div class="hero-badge">Engenheiro de Sistemas AIoT</div>
+      <h1>Uender Carlos<br><span class="gradient">Barbosa</span></h1>
+      <p class="hero-subtitle">
+        Desenvolvo sistemas de <strong>visão computacional</strong> e <strong>IA embarcada</strong> para o agronegócio, da câmera e do sensor em campo ao modelo rodando em produção.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#prototipos">Ver protótipos</a>
+        <a class="btn btn-ghost" href="mailto:u.carlos3@gmail.com">Enviar e-mail</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-value"><span class="count" data-to="23">23</span></div><div class="hero-stat-label">Registros de software</div></div>
+        <div class="hero-stat"><div class="hero-stat-value"><span class="count" data-to="15">15</span></div><div class="hero-stat-label">Publicações</div></div>
+        <div class="hero-stat"><div class="hero-stat-value"><span class="count" data-to="12">12</span></div><div class="hero-stat-label">Certificações</div></div>
+        <div class="hero-stat"><div class="hero-stat-value"><span class="count" data-to="5">5</span>+</div><div class="hero-stat-label">Anos em P&amp;D</div></div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage" role="img" aria-label="Ilustração 3D de uma placa Jetson Nano, um ESP32 e uma câmera com feixes de luz espectral">
+      <span class="stage-label" id="lblJetson">Jetson Nano</span>
+      <span class="stage-label" id="lblEsp">ESP32</span>
+      <span class="stage-label" id="lblCam">Câmera + luz VIS-NIR</span>
+      <span class="stage-hint" id="stageHint">mova o mouse para girar</span>
+    </div>
   </div>
 </header>
 
-<main id="topo">
-
-<!-- HERO -->
-<section class="hero" aria-labelledby="nome">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="hero-role">Engenheiro de Sistemas AIoT</p>
-      <h1 id="nome">Uender Carlos Barbosa</h1>
-      <p class="hero-lede">Desenvolvo sistemas de visão computacional e IA embarcada para o agronegócio, da câmera e do sensor em campo ao modelo rodando em produção.</p>
-      <div class="hero-actions">
-        <a class="btn btn-solid" href="#prototipos">Ver protótipos</a>
-        <a class="btn btn-line" href="mailto:u.carlos3@gmail.com">Enviar e-mail</a>
-      </div>
+<!-- FAIXA ESPECTRAL -->
+<section class="spectrum-band" id="spectrumBand" aria-label="Ilustração de uma curva espectral VIS-NIR">
+  <div class="spectrum-inner">
+    <div class="spec-plot">
+      <svg viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="spec" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#8b5cf6"/>
+            <stop offset=".117" stop-color="#3b82f6"/>
+            <stop offset=".2" stop-color="#06d6a0"/>
+            <stop offset=".3" stop-color="#facc15"/>
+            <stop offset=".367" stop-color="#f59e0b"/>
+            <stop offset=".467" stop-color="#f43f5e"/>
+            <stop offset=".62" stop-color="#be123c"/>
+            <stop offset="1" stop-color="#7f1d1d"/>
+          </linearGradient>
+          <linearGradient id="specFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#00b4d8" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#00b4d8" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="visBand" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#7c3aed" stop-opacity=".10"/>
+            <stop offset=".35" stop-color="#06d6a0" stop-opacity=".08"/>
+            <stop offset=".7" stop-color="#facc15" stop-opacity=".07"/>
+            <stop offset="1" stop-color="#f43f5e" stop-opacity=".09"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="600" height="180" fill="url(#visBand)"/>
+        <line x1="600" y1="0" x2="600" y2="180" stroke="#334155" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/>
+        <line x1="0" y1="180" x2="1200" y2="180" stroke="#334155" vector-effect="non-scaling-stroke"/>
+        <path class="spec-fill" d="M0 168 C 86 164, 171 142, 257 122 S 364 112, 418 130 S 536 152, 600 132 S 707 62, 804 44 S 964 30, 1029 36 S 1114 70, 1140 68 S 1179 50, 1200 48 L 1200 180 L 0 180 Z" fill="url(#specFill)"/>
+        <path class="spec-curve" d="M0 168 C 86 164, 171 142, 257 122 S 364 112, 418 130 S 536 152, 600 132 S 707 62, 804 44 S 964 30, 1029 36 S 1114 70, 1140 68 S 1179 50, 1200 48" fill="none" stroke="url(#spec)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <span class="spec-zone vis">visível</span>
+      <span class="spec-zone nir">infravermelho próximo</span>
     </div>
-    <dl class="datasheet" aria-label="Resumo profissional">
-      <div><dt>Atuação atual</dt><dd>GrainLogic</dd></div>
-      <div><dt>Base</dt><dd>Rio Verde, Goiás</dd></div>
-      <div><dt>Em pesquisa e desenvolvimento desde</dt><dd>2021</dd></div>
-      <div><dt>Softwares registrados no INPI</dt><dd class="big">23</dd></div>
-      <div><dt>Publicações científicas</dt><dd class="big">15</dd></div>
-      <div><dt>Certificações técnicas</dt><dd class="big">12</dd></div>
-      <div><dt>Formação</dt><dd>Mestre, IF Goiano</dd></div>
-    </dl>
+    <div class="spec-axis" aria-hidden="true">
+      <span style="left:0">400 nm</span><span class="minor" style="left:16.667%">500</span><span style="left:33.333%">600</span><span class="minor" style="left:50%">700</span><span style="left:66.667%">800</span><span class="minor" style="left:83.333%">900</span><span style="left:100%">1000 nm</span>
+    </div>
+    <p class="spec-caption">Ilustração de uma curva espectral VIS-NIR, a faixa de luz estudada na pesquisa de mestrado.</p>
   </div>
-
-  <figure class="spectrum" aria-label="Ilustração de uma curva espectral VIS-NIR">
-    <div class="wrap">
-      <div class="spec-plot">
-        <svg viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="spec" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#6A3FA0"/>
-              <stop offset=".117" stop-color="#2F5FD0"/>
-              <stop offset=".2" stop-color="#2E9B4A"/>
-              <stop offset=".3" stop-color="#D9B526"/>
-              <stop offset=".367" stop-color="#E07A2B"/>
-              <stop offset=".467" stop-color="#C0392B"/>
-              <stop offset=".6" stop-color="#7A2222"/>
-              <stop offset="1" stop-color="#3D1414"/>
-            </linearGradient>
-            <linearGradient id="specFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#2E6B3F" stop-opacity=".16"/>
-              <stop offset="1" stop-color="#2E6B3F" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <rect x="0" y="0" width="600" height="180" fill="#FFFFFF" opacity=".55"/>
-          <line x1="600" y1="0" x2="600" y2="180" stroke="#C5CCBD" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/>
-          <line x1="0" y1="180" x2="1200" y2="180" stroke="#C5CCBD" vector-effect="non-scaling-stroke"/>
-          <path class="curve-fill" d="M0 168 C 86 164, 171 142, 257 122 S 364 112, 418 130 S 536 152, 600 132 S 707 62, 804 44 S 964 30, 1029 36 S 1114 70, 1140 68 S 1179 50, 1200 48 L 1200 180 L 0 180 Z" fill="url(#specFill)"/>
-          <path class="curve" d="M0 168 C 86 164, 171 142, 257 122 S 364 112, 418 130 S 536 152, 600 132 S 707 62, 804 44 S 964 30, 1029 36 S 1114 70, 1140 68 S 1179 50, 1200 48" fill="none" stroke="url(#spec)" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <span class="spec-zone vis">visível</span>
-        <span class="spec-zone nir">infravermelho próximo</span>
-      </div>
-      <div class="spec-axis" aria-hidden="true">
-        <span style="left:0">400 nm</span><span class="minor" style="left:16.667%">500</span><span style="left:33.333%">600</span><span class="minor" style="left:50%">700</span><span style="left:66.667%">800</span><span class="minor" style="left:83.333%">900</span><span style="left:100%">1000 nm</span>
-      </div>
-      <figcaption>Ilustração de uma curva espectral VIS-NIR, a faixa de luz estudada na pesquisa de mestrado.</figcaption>
-    </div>
-  </figure>
 </section>
 
 <!-- SOBRE -->
-<section class="section" id="sobre" aria-labelledby="sobre-t">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="sobre-t">Sobre</h2>
-      <p>Pesquisa aplicada e engenharia, com foco em soluções de baixo custo que funcionam em campo.</p>
-    </div>
-    <div class="about">
+<section class="section" id="sobre">
+  <div class="section-inner reveal">
+    <div class="section-label">// sobre</div>
+    <div class="section-title">Perfil <span class="thin">Profissional</span><div class="section-divider"></div></div>
+    <div class="about-grid">
       <div class="about-text">
         <p>Desde 2021 trabalho com pesquisa e desenvolvimento aplicado. Foram 4 anos como pesquisador de IA e IoT no CEAGRE (Centro de Excelência em Agricultura Exponencial, IF Goiano), onde desenvolvi mais de 12 soluções a partir de demandas reais de produtores: classificação de grãos por imagem, contagem de plântulas, peixes e animais, reconhecimento facial, rover agrícola autônomo e monitoramento de nível de rio com ESP32-CAM e YOLOv8, com precisão de ±2 cm.</p>
         <p>Hoje atuo na GrainLogic como Engenheiro de Sistemas AIoT, desenvolvendo projetos de inovação para startups e empresas, incluindo iniciativas financiadas por editais de fomento. Sou responsável técnico de um projeto aprovado no Programa Centelha 3 Goiás.</p>
         <p>Sou mestre em Tecnologia de Alimentos pelo IF Goiano. Na pesquisa, desenvolvi um sistema IoT de espectroscopia VIS-NIR com machine learning para análise não destrutiva de grãos, explorando compressão espectral, validação metrológica e detecção de anomalias.</p>
         <p>Também gosto de ensinar: por 3 anos fui professor de robótica no programa RoboTec, formando alunos e professores da rede estadual, e participei da elaboração do e-book do curso.</p>
       </div>
-      <div class="focus">
-        <div>
-          <h3>Visão computacional</h3>
+      <div class="about-cards">
+        <div class="about-card fx-card">
+          <div class="about-card-icon green">🔬</div>
+          <h4>Visão Computacional</h4>
           <p>Detecção, classificação, contagem e segmentação com YOLO e OpenCV, incluindo inferência em tempo real no Jetson Nano.</p>
         </div>
-        <div>
-          <h3>IoT e edge computing</h3>
+        <div class="about-card fx-card">
+          <div class="about-card-icon blue">📡</div>
+          <h4>IoT &amp; Edge Computing</h4>
           <p>Sistemas embarcados com ESP32 e redes LoRa e Wi-Fi, com processamento perto de onde o dado nasce.</p>
         </div>
-        <div>
-          <h3>Espectroscopia VIS-NIR</h3>
+        <div class="about-card fx-card">
+          <div class="about-card-icon purple">🌈</div>
+          <h4>Espectroscopia VIS-NIR</h4>
           <p>Análise não destrutiva de grãos com sensores espectrais de baixo custo e modelos de machine learning.</p>
         </div>
       </div>
     </div>
-
-    <div class="tools">
-      <h3>Ferramentas</h3>
-      <dl>
-        <dt>Linguagens</dt><dd>Python, C++</dd>
-        <dt>Visão computacional</dt><dd>OpenCV, YOLO (v5 e v8), segmentação de instâncias, detecção de keypoints</dd>
-        <dt>Machine learning</dt><dd>PyTorch, TensorFlow, scikit-learn, CNNs, transfer learning</dd>
-        <dt>Embarcados e IoT</dt><dd>NVIDIA Jetson Nano, ESP32, ESP32-CAM, Arduino, LoRa, MQTT, Modbus</dd>
-        <dt>Backend</dt><dd>FastAPI, Flask, APIs REST, bancos de séries temporais</dd>
-        <dt>Pesquisa</dt><dd>Desenho experimental, validação estatística, redação científica, Git e GitHub</dd>
-      </dl>
-    </div>
   </div>
 </section>
 
-<!-- TRAJETÓRIA -->
-<section class="section" id="trajetoria" aria-labelledby="traj-t">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="traj-t">Trajetória</h2>
-      <p>Da gestão administrativa à engenharia de sistemas inteligentes.</p>
-    </div>
-    <ol class="jobs" reversed>
-      <li class="job">
-        <div class="job-when">2025 – hoje<small>desde junho de 2025</small></div>
-        <div class="job-body">
-          <h3>Engenheiro de Sistemas AIoT</h3>
-          <p class="job-org">GrainLogic, Goiás, híbrido</p>
-          <p>Desenvolvimento de sistemas de IA, visão computacional e IoT para startups e empresas do agronegócio, do protótipo à entrega em produção.</p>
-          <ul>
-            <li><strong>Visão computacional para análise laboratorial:</strong> detecção e classificação por redes neurais, captura de imagem calibrada, rastreabilidade por lote e validação entre versões de modelo, com operação offline.</li>
-            <li><strong>Espectroscopia VIS-NIR embarcada:</strong> triagem não destrutiva de grãos com sensor de baixo custo, transmissão IoT, machine learning e detecção de anomalias.</li>
-            <li><strong>Irrigação inteligente:</strong> integração de sensores de solo, estação meteorológica e pluviômetro, com motor agronômico baseado em FAO-56 para recomendação de lâmina de irrigação.</li>
-            <li>Responsável técnico de projeto aprovado no Programa Centelha 3 Goiás.</li>
-            <li>Pesquisa aplicada em modelos preditivos treinados com dados reais de campo.</li>
-          </ul>
-          <ul class="chips" aria-label="Tecnologias">
-            <li>Python</li><li>C++</li><li>PyTorch</li><li>YOLO</li><li>OpenCV</li><li>scikit-learn</li><li>ESP32</li><li>LoRaWAN</li><li>FastAPI</li>
-          </ul>
-        </div>
-      </li>
+<!-- EXPERIÊNCIA -->
+<section class="section alt" id="experiencia">
+  <div class="section-inner reveal">
+    <div class="section-label">// experiência</div>
+    <div class="section-title">Trajetória <span class="thin">Profissional</span><div class="section-divider"></div></div>
+    <div class="timeline">
 
-      <li class="job">
-        <div class="job-when">2021 – 2025<small>julho de 2021 a junho de 2025</small></div>
-        <div class="job-body">
-          <h3>Pesquisador de IA e IoT na Agricultura</h3>
-          <p class="job-org">CEAGRE, Centro de Excelência em Agricultura Exponencial (IF Goiano), Rio Verde</p>
-          <p>Mais de 12 soluções de IA e IoT para o agronegócio, com integração completa de hardware e software, partindo de demandas levantadas diretamente com produtores e parceiros.</p>
-          <ul class="chips" aria-label="Projetos">
-            <li>IACoffee</li><li>IAGerminação</li><li>IAPlantabilidade</li><li>Monitoramento de rios</li><li>Rover autônomo</li><li>Reconhecimento facial</li><li>Contagem de animais</li><li>Classificação de braquiária</li><li>Sementes de milho por raio-X</li><li>Espectrômetro</li><li>Sensor FDR</li><li>Estação meteorológica</li><li>Irrigação inteligente</li><li>Topografia interativa</li>
-          </ul>
-          <div class="subrole">
-            <div>
-              <h4>Professor de robótica no programa RoboTec</h4>
-              <p>Por 3 anos, formei alunos e professores da rede estadual em programação e robótica com Arduino e ESP32. Participei da elaboração do e-book do curso, para que os professores pudessem levar o conteúdo às suas escolas. Também representei o centro em feiras e eventos, apresentando os protótipos ao público.</p>
-            </div>
-            <figure>
-              <img src="img/robotec-formatura.jpg" alt="Turma do curso RoboTec reunida na entrega de certificados no CEAGRE" width="887" height="600" loading="lazy">
-              <figcaption>Entrega de certificados de uma turma do RoboTec.</figcaption>
-            </figure>
+      <div class="timeline-item current">
+        <div class="timeline-dot"></div>
+        <div class="timeline-header">
+          <span class="timeline-role">Engenheiro de Sistemas AIoT</span>
+          <span class="timeline-company">GrainLogic</span>
+          <span class="timeline-now">atual</span>
+        </div>
+        <div class="timeline-meta">Jun/2025 – atual · Goiás · Híbrido</div>
+        <div class="timeline-desc">Desenvolvimento de sistemas de IA, visão computacional e IoT para startups e empresas do agronegócio, do protótipo à entrega em produção.</div>
+        <ul class="timeline-list">
+          <li><strong>Visão computacional para análise laboratorial:</strong> detecção e classificação por redes neurais, captura de imagem calibrada, rastreabilidade por lote e validação entre versões de modelo, com operação offline.</li>
+          <li><strong>Espectroscopia VIS-NIR embarcada:</strong> triagem não destrutiva de grãos com sensor de baixo custo, transmissão IoT, machine learning e detecção de anomalias.</li>
+          <li><strong>Irrigação inteligente:</strong> integração de sensores de solo, estação meteorológica e pluviômetro, com motor agronômico baseado em FAO-56 para recomendação de lâmina de irrigação.</li>
+          <li>Responsável técnico de projeto aprovado no Programa Centelha 3 Goiás.</li>
+          <li>Pesquisa aplicada em modelos preditivos treinados com dados reais de campo.</li>
+        </ul>
+        <div class="project-chips">
+          <span class="project-chip">Python</span><span class="project-chip">C++</span><span class="project-chip">PyTorch</span><span class="project-chip">YOLO</span><span class="project-chip">OpenCV</span><span class="project-chip">scikit-learn</span><span class="project-chip">ESP32</span><span class="project-chip">LoRaWAN</span><span class="project-chip">FastAPI</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-header">
+          <span class="timeline-role">Pesquisador de IA e IoT na Agricultura</span>
+          <span class="timeline-company">CEAGRE</span>
+        </div>
+        <div class="timeline-meta">Jul/2021 – Jun/2025 · 4 anos · Rio Verde, GO · Meio período</div>
+        <div class="timeline-desc">Mais de 12 soluções de IA e IoT para o agronegócio no Centro de Excelência em Agricultura Exponencial (IF Goiano), com integração completa de hardware e software, a partir de demandas levantadas diretamente com produtores e parceiros.</div>
+        <div class="project-chips">
+          <span class="project-chip">IACoffee</span><span class="project-chip">IAGerminação</span><span class="project-chip">IAPlantabilidade</span><span class="project-chip">Monitoramento de Rios</span><span class="project-chip">Rover Autônomo</span><span class="project-chip">Reconhecimento Facial</span><span class="project-chip">Contagem de Animais</span><span class="project-chip">Classificação de Braquiária</span><span class="project-chip">Sementes de Milho por Raio-X</span><span class="project-chip">Espectrômetro</span><span class="project-chip">Sensor FDR</span><span class="project-chip">Estação Meteorológica</span><span class="project-chip">Irrigação Inteligente</span><span class="project-chip">Topografia Interativa</span>
+        </div>
+        <div class="subrole fx-card">
+          <div>
+            <h4>Professor de robótica no programa RoboTec · 3 anos</h4>
+            <p>Formei alunos e professores da rede estadual em programação e robótica com Arduino e ESP32. Participei da elaboração do e-book do curso, para que os professores levassem o conteúdo às suas escolas. Também representei o centro em feiras e eventos, apresentando os protótipos ao público.</p>
           </div>
+          <figure>
+            <img src="img/robotec-formatura.jpg" alt="Turma do curso RoboTec reunida na entrega de certificados no CEAGRE" width="887" height="600" loading="lazy">
+            <figcaption>Entrega de certificados de uma turma do RoboTec.</figcaption>
+          </figure>
         </div>
-      </li>
+      </div>
 
-      <li class="job">
-        <div class="job-when">2020 – 2021<small>agosto de 2020 a janeiro de 2021</small></div>
-        <div class="job-body">
-          <h3>Instrutor de Robótica</h3>
-          <p class="job-org">IF Goiano, Iporá</p>
-          <p>Orientação de projetos de automação residencial com IoT, Arduino e sensores: iluminação inteligente, irrigação automatizada, controle de acesso biométrico, alimentador automático para pets e alarme de incêndio, todos controlados pelo celular.</p>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-header">
+          <span class="timeline-role">Instrutor de Robótica</span>
+          <span class="timeline-company">IF Goiano</span>
         </div>
-      </li>
+        <div class="timeline-meta">Ago/2020 – Jan/2021 · 6 meses · Iporá, GO</div>
+        <div class="timeline-desc">Orientação de projetos de automação residencial com IoT, Arduino e sensores. Projetos incluíram iluminação inteligente, irrigação automatizada, controle de acesso biométrico, alimentador automático para pets e alarmes de incêndio, todos controlados pelo celular.</div>
+      </div>
 
-      <li class="job">
-        <div class="job-when">2010 – 2011<small>janeiro de 2010 a dezembro de 2011</small></div>
-        <div class="job-body">
-          <h3>Assistente Administrativo</h3>
-          <p class="job-org">Cooperativa COMIGO, Rio Verde</p>
-          <p>SAP/R3 (módulo SD) no suporte a RH, finanças e logística. Emissão de notas fiscais eletrônicas, controle de ICMS e gestão de exportação com agendamento de operações portuárias.</p>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-header">
+          <span class="timeline-role">Assistente Administrativo</span>
+          <span class="timeline-company">Cooperativa COMIGO</span>
         </div>
-      </li>
-    </ol>
+        <div class="timeline-meta">Jan/2010 – Dez/2011 · 2 anos · Rio Verde, GO</div>
+        <div class="timeline-desc">Atuação com SAP/R3 (módulo SD) em suporte a RH, finanças e logística. Emissão de notas fiscais eletrônicas, controle de ICMS e gestão de exportação com operações portuárias.</div>
+      </div>
+
+    </div>
   </div>
 </section>
 
 <!-- PROTÓTIPOS -->
-<section class="section" id="prototipos" aria-labelledby="proto-t">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="proto-t">Protótipos</h2>
-      <p>Sistemas desenvolvidos e testados em campo e em bancada, com montagens de captura, iluminação e estrutura próprias. Toque em uma imagem para ampliar.</p>
-    </div>
+<section class="section" id="prototipos">
+  <div class="section-inner reveal">
+    <div class="section-label">// protótipos</div>
+    <div class="section-title">Protótipos <span class="thin">em Campo e Bancada</span><div class="section-divider"></div></div>
     <div class="gallery">
-      <figure class="shot">
-        <button type="button" data-full="img/monitoramento-rio.jpg" aria-label="Ampliar imagem do monitoramento de nível de rio">
-          <img src="img/monitoramento-rio.jpg" alt="Painel web mostrando a imagem da câmera ESP32-CAM sobre a régua do rio e as medições de nível" width="1400" height="847" loading="lazy">
+      <figure class="shot fx-card wide">
+        <button type="button" class="shot-btn" data-full="img/monitoramento-rio.jpg" aria-label="Ampliar imagem do monitoramento de nível de rio">
+          <img src="img/monitoramento-rio.jpg" alt="Painel web com a imagem da câmera ESP32-CAM sobre a régua do rio e as medições de nível" width="1400" height="847" loading="lazy">
         </button>
         <figcaption><strong>Monitoramento de nível de rio</strong><span>ESP32-CAM e YOLOv8 com detecção de keypoints. Nível em tempo real com precisão de ±2 cm.</span></figcaption>
       </figure>
-      <figure class="shot">
-        <button type="button" data-full="img/iagerminacao.jpg" aria-label="Ampliar imagem da bancada IAGerminação">
+      <figure class="shot fx-card tall">
+        <button type="button" class="shot-btn" data-full="img/iagerminacao.jpg" aria-label="Ampliar imagem da bancada IAGerminação">
           <img src="img/iagerminacao.jpg" alt="Bancada com câmera em pórtico, iluminação e monitor mostrando plântulas detectadas" width="491" height="940" loading="lazy">
         </button>
         <figcaption><strong>IAGerminação</strong><span>Bancada com câmera em pórtico, iluminação controlada e eixo automatizado para contar plântulas e calcular a taxa de germinação.</span></figcaption>
       </figure>
-      <figure class="shot">
-        <button type="button" data-full="img/rover.jpg" aria-label="Ampliar imagem do rover agrícola">
+      <figure class="shot fx-card">
+        <button type="button" class="shot-btn" data-full="img/rover.jpg" aria-label="Ampliar imagem do rover agrícola">
           <img src="img/rover.jpg" alt="Rover agrícola verde em campo e imagem de plântulas detectadas na linha de plantio" width="732" height="641" loading="lazy">
         </button>
         <figcaption><strong>Rover agrícola autônomo</strong><span>Jetson Nano com duas câmeras para detectar plântulas na linha de plantio.</span></figcaption>
       </figure>
-      <figure class="shot">
-        <button type="button" data-full="img/iacoffee.jpg" aria-label="Ampliar imagem do IACoffee">
+      <figure class="shot fx-card">
+        <button type="button" class="shot-btn" data-full="img/iacoffee.jpg" aria-label="Ampliar imagem do IACoffee">
           <img src="img/iacoffee.jpg" alt="Tela do sistema IACoffee com grãos de café identificados e relatório da amostra" width="797" height="766" loading="lazy">
         </button>
         <figcaption><strong>IACoffee</strong><span>YOLOv8 classificando 11 tipos de grãos de café e impurezas, com relatório por amostra.</span></figcaption>
       </figure>
-      <figure class="shot">
-        <button type="button" data-full="img/reconhecimento-facial.jpg" aria-label="Ampliar imagem do reconhecimento facial">
+      <figure class="shot fx-card">
+        <button type="button" class="shot-btn" data-full="img/reconhecimento-facial.jpg" aria-label="Ampliar imagem do reconhecimento facial">
           <img src="img/reconhecimento-facial.jpg" alt="Rosto identificado por caixa verde ao lado da tabela de registros de presença" width="593" height="415" loading="lazy">
         </button>
         <figcaption><strong>Reconhecimento facial</strong><span>Identificação e registro de presença em eventos a partir de vídeo.</span></figcaption>
       </figure>
-      <figure class="shot">
-        <button type="button" data-full="img/placas-veiculares.jpg" aria-label="Ampliar imagem da leitura de placas">
+      <figure class="shot fx-card wide">
+        <button type="button" class="shot-btn" data-full="img/placas-veiculares.jpg" aria-label="Ampliar imagem da leitura de placas">
           <img src="img/placas-veiculares.jpg" alt="Veículos detectados em uma via e lista de placas reconhecidas" width="713" height="350" loading="lazy">
         </button>
         <figcaption><strong>Leitura de placas veiculares</strong><span>Detecção de veículos e reconhecimento de placas em vídeo.</span></figcaption>
@@ -488,263 +740,652 @@ details.more .reg-list { border-top: 0; }
   </div>
 </section>
 
-<!-- REGISTROS -->
-<section class="section" id="registros" aria-labelledby="reg-t">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="reg-t">Softwares registrados</h2>
-      <p>Seleção dos 23 programas de computador registrados no INPI, com o número de cada registro.</p>
+<!-- FORMAÇÃO -->
+<section class="section alt" id="formacao">
+  <div class="section-inner reveal">
+    <div class="section-label">// formação</div>
+    <div class="section-title">Formação <span class="thin">Acadêmica</span><div class="section-divider"></div></div>
+    <div class="edu-grid">
+      <div class="edu-card fx-card">
+        <div class="edu-degree">Mestrado <span class="edu-tag">concluído</span></div>
+        <div class="edu-institution">IF Goiano – Campus Rio Verde</div>
+        <div class="edu-period">Fev/2024 – Mar/2026 · Tecnologia em Alimentos</div>
+        <div class="edu-desc">Sistema Espectral IoT de Baixo Custo para Análise Não Destrutiva de Grãos com Machine Learning. Compressão espectral, validação metrológica e detecção de anomalias aplicadas à espectroscopia VIS-NIR.</div>
+      </div>
+      <div class="edu-card fx-card">
+        <div class="edu-degree">Graduação</div>
+        <div class="edu-institution">IF Goiano – Campus Iporá</div>
+        <div class="edu-period">2017 – 2021 · Análise e Desenvolvimento de Sistemas</div>
+        <div class="edu-desc">TCC: chatbot para classificação de soja (iGrãos), <a href="https://rsdjournal.org/index.php/rsd/article/view/8558" target="_blank" rel="noopener">publicado na Research, Society and Development</a>.</div>
+      </div>
     </div>
 
-    <ul class="reg-list">
-      <li class="reg">
-        <div><span class="kind">Espectroscopia</span><h3>AgroEspectral IoT</h3><p>Sistema IoT de espectroscopia para análise não destrutiva de grãos, com sensores espectrais e machine learning.</p></div>
-        <span class="year">2025</span><span class="code">BR512025006983-9</span>
-      </li>
-      <li class="reg">
-        <div><span class="kind">IoT e machine learning</span><h3>Smart Soil Moisture Monitoring</h3><p>Sensor FDR com modelo de regressão para prever o índice de umidade do solo, com agregação automática a cada 20 segundos.</p></div>
-        <span class="year">2024–2025</span><span class="code">BR512025002655-2</span>
-      </li>
-      <li class="reg">
-        <div><span class="kind">Visão computacional</span><h3>IAcoffee</h3><p>Classificação de grãos de café por imagem, por tipo ou defeito, com relatório automático em PDF.</p></div>
-        <span class="year">2021–2025</span><span class="code">BR512025000763-9</span>
-      </li>
-      <li class="reg">
-        <div><span class="kind">Visão computacional</span><h3>IAGerminação</h3><p>Inspeção por visão computacional para classificar e contar plântulas de soja, com taxa de germinação e densidade por hectare.</p></div>
-        <span class="year">2021–2024</span><span class="code">BR512024002838-2</span>
-      </li>
-      <li class="reg">
-        <div><span class="kind">Agricultura indoor</span><h3>IoTMonitor e IoTCore, VerticalFarm</h3><p>Estação de cultivo indoor com LEDs de espectro solar simulado, irrigação inteligente e sensores, controlada pelo celular.</p></div>
-        <span class="year">2024–2025</span><span class="code">BR512025000762-0<br>BR512025000764-7</span>
-      </li>
-      <li class="reg">
-        <div><span class="kind">LoRa e Wi-Fi</span><h3>Weather Net Connect</h3><p>Estação meteorológica de baixo custo: transmissor com ESP32 e LoRa, receptor que envia os dados para a nuvem por Wi-Fi.</p></div>
-        <span class="year">2023–2024</span><span class="code">BR512024002805-6<br>BR512024002806-4</span>
-      </li>
-    </ul>
+    <h3 class="sub-title">Notas de destaque na graduação</h3>
+    <div class="scores-grid">
+      <div class="score-card fx-card"><div class="score-value">10</div><div class="score-subject">Matemática</div><div class="score-meta">Mai/2021 · IF Goiano</div></div>
+      <div class="score-card fx-card"><div class="score-value">10</div><div class="score-subject">Inteligência Artificial</div><div class="score-meta">Nov/2020 · IF Goiano</div></div>
+      <div class="score-card fx-card"><div class="score-value">9,7</div><div class="score-subject">PHP</div><div class="score-meta">Nov/2019 · IF Goiano</div></div>
+      <div class="score-card fx-card"><div class="score-value">9,1</div><div class="score-subject">Java</div><div class="score-meta">Jun/2019 · IF Goiano</div></div>
+    </div>
+  </div>
+</section>
 
-    <details class="more">
-      <summary>Ver os outros 11</summary>
-      <ul class="reg-list">
-        <li class="reg">
-          <div><span class="kind">Biometria</span><h3>FacialPatternX</h3><p>Reconhecimento facial com rastreamento contínuo em vídeo, para segurança e controle de acesso.</p></div>
-          <span class="year">2021–2024</span><span class="code">BR512024002808-0</span>
-        </li>
-        <li class="reg">
-          <div><span class="kind">Visão computacional</span><h3>FishTrack Automation</h3><p>Contagem automática de peixes em quadros de vídeo.</p></div>
-          <span class="year">2021–2024</span><span class="code">BR512024002809-9</span>
-        </li>
-        <li class="reg">
-          <div><span class="kind">Visão computacional</span><h3>Sistema automático de contagem de peixes</h3><p>Câmera e visão computacional para contar peixes em deslocamento, substituindo a contagem manual.</p></div>
-          <span class="year">2021</span><span class="code">BR512021002493-1</span>
-        </li>
-        <li class="reg">
-          <div><span class="kind">Fertirrigação</span><h3>SaferT, transmissor e receptor</h3><p>Fertirrigação automatizada com módulo transmissor solar e receptor que aciona bombas de água e fertilizante por telemetria.</p></div>
-          <span class="year">2023–2024</span><span class="code">BR512024001654-6<br>BR512024001655-4</span>
-        </li>
-        <li class="reg">
-          <div><span class="kind">IoT e agronomia</span><h3>FERTIDIDATIC 3</h3><p>Sistema para cálculo de fertilizantes no cultivo de tomate.</p></div>
-          <span class="year">2023–2024</span><span class="code">BR512024001676-7</span>
-        </li>
-        <li class="reg">
-          <div><span class="kind">Monitoramento</span><h3>Monitora_Barr@gem</h3><p>Monitoramento em tempo real do assoreamento em barragens, com relatórios e alertas automáticos.</p></div>
-          <span class="year">2023</span><span class="code">BR512023002205-5</span>
-        </li>
-        <li class="reg">
-          <div><span class="kind">IoT e machine learning</span><h3>Sirrig@</h3><p>Sensores Modbus em 3 pontos da lavoura (umidade, condutividade elétrica, temperatura e pH) com LoRa e machine learning para recomendar a irrigação.</p></div>
-          <span class="year">2023</span><span class="code">BR512023002212-8</span>
-        </li>
-        <li class="reg">
-          <div><span class="kind">Machine learning</span><h3>SisAeração</h3><p>Aplicação web para aeração de silos, controlando a ventilação em tempo real para preservar os grãos.</p></div>
-          <span class="year">2021–2022</span><span class="code">BR512022000174-8</span>
-        </li>
-        <li class="reg">
-          <div><span class="kind">Chatbot</span><h3>iGrãos</h3><p>Chatbot com Dialogflow para classificação de soja conforme a IN 11/2007 do MAPA.</p></div>
-          <span class="year">2021</span><span class="code">BR512021000951-7</span>
-        </li>
-        <li class="reg">
-          <div><span class="kind">Machine learning</span><h3>G-Soja e G-Grãos</h3><p>Plataforma web e aplicativo Android para classificação de soja, milho, feijão e sorgo conforme os padrões do MAPA.</p></div>
-          <span class="year">2020–2021</span><span class="code">BR512020000828-3<br>BR512020002863-2</span>
-        </li>
-        <li class="reg">
-          <div><span class="kind">IA e robótica</span><h3>JetBot NVIDIA</h3><p>Aplicações de IA em robótica na plataforma JetBot, com notebooks Jupyter e modelos treinados sob medida. Projeto de estudo, sem registro.</p></div>
-          <span class="year">2022–2024</span><span class="code">sem registro</span>
-        </li>
-      </ul>
-    </details>
+<!-- COMPETÊNCIAS -->
+<section class="section" id="competencias">
+  <div class="section-inner reveal">
+    <div class="section-label">// competências</div>
+    <div class="section-title">Habilidades <span class="thin">Técnicas</span><div class="section-divider"></div></div>
+    <div class="skills-container">
+      <div class="skill-card fx-card"><span class="skill-icon">🔍</span><div class="skill-name">Pesquisa Científica</div><div class="skill-sub">Publicações, metodologia, validação estatística</div></div>
+      <div class="skill-card fx-card"><span class="skill-icon">👁️</span><div class="skill-name">Visão Computacional</div><div class="skill-sub">YOLO, OpenCV, segmentação, keypoints</div></div>
+      <div class="skill-card fx-card"><span class="skill-icon">🧠</span><div class="skill-name">Aprendizagem Profunda</div><div class="skill-sub">CNNs, Transfer Learning, Edge AI</div></div>
+      <div class="skill-card fx-card"><span class="skill-icon">📡</span><div class="skill-name">IoT</div><div class="skill-sub">ESP32, LoRa, Wi-Fi, MQTT, Modbus</div></div>
+      <div class="skill-card fx-card"><span class="skill-icon">🌈</span><div class="skill-name">Espectroscopia</div><div class="skill-sub">VIS-NIR, análise não destrutiva</div></div>
+      <div class="skill-card fx-card"><span class="skill-icon">💻</span><div class="skill-name">Python / C++</div><div class="skill-sub">PyTorch, TensorFlow, scikit-learn, FastAPI</div></div>
+    </div>
+
+    <h3 class="sub-title">Hardware com que trabalho</h3>
+    <div class="hw-grid">
+      <div class="hw-card fx-card">
+        <svg viewBox="0 0 120 86" aria-hidden="true">
+          <rect class="chip" x="14" y="14" width="92" height="58" rx="5"/>
+          <rect x="22" y="22" width="46" height="42" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+          <path class="ln" d="M76 24 h22 M76 24 v8 h22 v8 h-22 v8 h22 v8 h-22"/>
+          <g class="gold"><rect x="18" y="8" width="3" height="6"/><rect x="26" y="8" width="3" height="6"/><rect x="34" y="8" width="3" height="6"/><rect x="42" y="8" width="3" height="6"/><rect x="50" y="8" width="3" height="6"/><rect x="58" y="8" width="3" height="6"/><rect x="66" y="8" width="3" height="6"/><rect x="18" y="72" width="3" height="6"/><rect x="26" y="72" width="3" height="6"/><rect x="34" y="72" width="3" height="6"/><rect x="42" y="72" width="3" height="6"/><rect x="50" y="72" width="3" height="6"/><rect x="58" y="72" width="3" height="6"/><rect x="66" y="72" width="3" height="6"/></g>
+          <circle class="led" cx="98" cy="64" r="3"/>
+        </svg>
+        <div class="hw-name">ESP32</div><div class="hw-sub">Microcontrolador IoT</div>
+      </div>
+      <div class="hw-card fx-card">
+        <svg viewBox="0 0 120 86" aria-hidden="true">
+          <rect class="chip" x="6" y="12" width="108" height="64" rx="5"/>
+          <rect x="16" y="20" width="62" height="48" rx="3" fill="#94a3b8" opacity=".25" stroke="#94a3b8" stroke-width="1"/>
+          <g stroke="#cbd5e1" stroke-width="1.4"><line x1="22" y1="22" x2="22" y2="66"/><line x1="29" y1="22" x2="29" y2="66"/><line x1="65" y1="22" x2="65" y2="66"/><line x1="72" y1="22" x2="72" y2="66"/></g>
+          <g class="fan"><circle cx="47" cy="44" r="14" fill="#0f1724" stroke="#06d6a0" stroke-width="1.4"/><path d="M47 44 L47 32 M47 44 L58 50 M47 44 L36 50" stroke="#06d6a0" stroke-width="2.4" stroke-linecap="round"/></g>
+          <rect x="88" y="22" width="18" height="14" rx="2" fill="#cbd5e1"/><rect x="88" y="42" width="18" height="12" rx="2" fill="#cbd5e1"/>
+          <circle class="led" cx="97" cy="64" r="3"/>
+        </svg>
+        <div class="hw-name">Jetson Nano</div><div class="hw-sub">GPU para IA na borda</div>
+      </div>
+      <div class="hw-card fx-card">
+        <svg viewBox="0 0 120 86" aria-hidden="true">
+          <rect class="chip" x="24" y="10" width="72" height="66" rx="5"/>
+          <rect x="40" y="18" width="40" height="40" rx="4" fill="#0b1220" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="60" cy="38" r="13" fill="#111827" stroke="#00b4d8" stroke-width="1.6"/>
+          <circle cx="60" cy="38" r="6" fill="#7c3aed" opacity=".9"/>
+          <circle cx="56" cy="34" r="2" fill="#fff" opacity=".8"/>
+          <path class="ln" d="M30 66 h60"/>
+          <circle class="led" cx="88" cy="18" r="3"/>
+        </svg>
+        <div class="hw-name">ESP32-CAM</div><div class="hw-sub">Câmera embarcada</div>
+      </div>
+      <div class="hw-card fx-card">
+        <svg viewBox="0 0 120 86" aria-hidden="true">
+          <defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c3aed"/><stop offset=".3" stop-color="#00b4d8"/><stop offset=".55" stop-color="#06d6a0"/><stop offset=".75" stop-color="#facc15"/><stop offset="1" stop-color="#f43f5e"/></linearGradient></defs>
+          <path d="M8 43 L44 43" stroke="#e2e8f0" stroke-width="2.2"/>
+          <path d="M44 18 L66 64 L22 64 Z" fill="rgba(148,163,184,.15)" stroke="#94a3b8" stroke-width="1.4"/>
+          <path d="M52 40 L112 22 L112 70 L58 50 Z" fill="url(#rb)" opacity=".8"/>
+        </svg>
+        <div class="hw-name">Sensor espectral</div><div class="hw-sub">Espectroscopia VIS-NIR</div>
+      </div>
+      <div class="hw-card fx-card">
+        <svg viewBox="0 0 120 86" aria-hidden="true">
+          <rect class="chip" x="16" y="38" width="44" height="34" rx="4"/>
+          <path class="ln" d="M38 38 V12"/>
+          <circle cx="38" cy="10" r="3" fill="#00b4d8"/>
+          <path class="wave" d="M50 18 q8 8 0 16"/>
+          <path class="wave w2" d="M58 12 q14 14 0 28"/>
+          <path class="wave w3" d="M66 6 q20 20 0 40"/>
+          <circle class="led" cx="50" cy="64" r="3"/>
+        </svg>
+        <div class="hw-name">LoRa</div><div class="hw-sub">Telemetria de longo alcance</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJETOS -->
+<section class="section alt" id="projetos">
+  <div class="section-inner reveal">
+    <div class="section-label">// projetos</div>
+    <div class="section-title">Registros de <span class="thin">Software &amp; Projetos</span><div class="section-divider"></div></div>
+    <div class="projects-grid" id="projectsGrid">
+
+      <div class="project-card fx-card">
+        <div class="project-card-top"><span class="project-tag iot">Espectroscopia</span><span class="project-period">2025</span></div>
+        <h3>AgroEspectral IoT</h3>
+        <p>Sistema IoT de espectroscopia para análise não destrutiva de grãos, integrando sensores espectrais e machine learning para controle de qualidade em campo.</p>
+        <div class="project-reg">BR512025006983-9</div>
+      </div>
+
+      <div class="project-card fx-card">
+        <div class="project-card-top"><span class="project-tag iot">IoT + ML</span><span class="project-period">2024–2025</span></div>
+        <h3>Smart Soil Moisture Monitoring</h3>
+        <p>Sensor FDR com modelo de regressão para prever o índice de umidade do solo, com agregação automática a cada 20 segundos.</p>
+        <div class="project-reg">BR512025002655-2</div>
+      </div>
+
+      <div class="project-card fx-card">
+        <div class="project-card-top"><span class="project-tag iot">AgriTech</span><span class="project-period">2024–2025</span></div>
+        <h3>IoTMonitor – VerticalFarm</h3>
+        <p>Estação de cultivo indoor com LEDs de espectro solar simulado, irrigação inteligente e sensores de carbono, umidade, temperatura e luminosidade.</p>
+        <div class="project-reg">BR512025000762-0</div>
+      </div>
+
+      <div class="project-card fx-card">
+        <div class="project-card-top"><span class="project-tag cv">Visão Computacional</span><span class="project-period">2021–2025</span></div>
+        <h3>IAcoffee – Classificação de Café</h3>
+        <p>Classificação de grãos de café por imagens com IA: análise por tipo ou defeito, relatórios automáticos em PDF e alto volume de amostras por dia.</p>
+        <div class="project-reg">BR512025000763-9</div>
+      </div>
+
+      <div class="project-card fx-card">
+        <div class="project-card-top"><span class="project-tag iot">IoT Mobile</span><span class="project-period">2024–2025</span></div>
+        <h3>IoTCore – VerticalFarm</h3>
+        <p>Interface de visualização de dados e controle remoto pelo celular do sistema IoTMonitor VerticalFarm.</p>
+        <div class="project-reg">BR512025000764-7</div>
+      </div>
+
+      <div class="project-card fx-card">
+        <div class="project-card-top"><span class="project-tag iot">LoRa + Wi-Fi</span><span class="project-period">2023–2024</span></div>
+        <h3>Weather Net Connect</h3>
+        <p>Estação meteorológica de baixo custo com módulos transmissor (ESP32 + LoRa) e receptor (Wi-Fi para a nuvem) para monitoramento ambiental remoto.</p>
+        <div class="project-reg">BR512024002805-6 / BR512024002806-4</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag cv">Biometria</span><span class="project-period">2021–2024</span></div>
+        <h3>FacialPatternX</h3>
+        <p>Reconhecimento facial com IA para identificação e rastreamento contínuo em tempo real. Aplicável a segurança, controle de acesso e vigilância.</p>
+        <div class="project-reg">BR512024002808-0</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag cv">Visão Computacional</span><span class="project-period">2021–2024</span></div>
+        <h3>FishTrack Automation</h3>
+        <p>Contagem automática de peixes em quadros de vídeo para monitoramento e gestão de recursos aquáticos.</p>
+        <div class="project-reg">BR512024002809-9</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag cv">Visão Computacional</span><span class="project-period">2021</span></div>
+        <h3>Sistema Automático de Contagem de Peixes</h3>
+        <p>Câmera e visão computacional para contar peixes em deslocamento, substituindo a contagem manual.</p>
+        <div class="project-reg">BR512021002493-1</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag cv">Visão Computacional</span><span class="project-period">2021–2024</span></div>
+        <h3>IAGerminação</h3>
+        <p>Inspeção por visão computacional para classificação e contagem de plântulas de soja, com cálculo de taxas de germinação e densidade por hectare.</p>
+        <div class="project-reg">BR512024002838-2</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag iot">Fertirrigação</span><span class="project-period">2023–2024</span></div>
+        <h3>SaferT (Receiver + Sender)</h3>
+        <p>Sistema de fertirrigação automatizada com módulo transmissor solar e receptor que controla bombas de água e fertilizantes com base em telemetria.</p>
+        <div class="project-reg">BR512024001654-6 / BR512024001655-4</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag iot">IoT + Agronomia</span><span class="project-period">2023–2024</span></div>
+        <h3>FERTIDIDATIC 3</h3>
+        <p>Sistema IoT para cálculo de fertilizantes na plantação de tomates, com sensores e automação para dosagem precisa.</p>
+        <div class="project-reg">BR512024001676-7</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag ml">IA + Robótica</span><span class="project-period">2022–2024</span></div>
+        <h3>JetBot NVIDIA</h3>
+        <p>Exploração da plataforma JetBot para construção de aplicações de IA em robótica com notebooks Jupyter e modelos personalizados.</p>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag iot">Monitoramento</span><span class="project-period">2023</span></div>
+        <h3>Monitora_Barr@gem</h3>
+        <p>Monitoramento em tempo real do assoreamento em barragens hidrelétricas com sensores, interface intuitiva e alertas automáticos.</p>
+        <div class="project-reg">BR512023002205-5</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag iot">IoT + ML</span><span class="project-period">2023</span></div>
+        <h3>Sirrig@</h3>
+        <p>Sensores Modbus em 3 pontos da lavoura (umidade, condutividade elétrica, temperatura e pH) com LoRa e machine learning para recomendar a irrigação.</p>
+        <div class="project-reg">BR512023002212-8</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag ml">Machine Learning</span><span class="project-period">2021–2022</span></div>
+        <h3>SisAeração</h3>
+        <p>Aplicação web para aeração de silos com machine learning, monitorando e controlando a ventilação em tempo real para preservar os grãos.</p>
+        <div class="project-reg">BR512022000174-8</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag ml">NLP + Chatbot</span><span class="project-period">2021</span></div>
+        <h3>iGrãos – Chatbot Soja</h3>
+        <p>Chatbot com IA e Dialogflow para classificação de soja conforme a IN 11/2007 do MAPA, com resposta em tempo real.</p>
+        <div class="project-reg">BR512021000951-7</div>
+      </div>
+
+      <div class="project-card fx-card" data-extra hidden>
+        <div class="project-card-top"><span class="project-tag ml">Machine Learning</span><span class="project-period">2020–2021</span></div>
+        <h3>G-Soja &amp; G-Grãos</h3>
+        <p>Plataforma web e aplicativo Android com machine learning para classificação de soja, milho, feijão e sorgo conforme os padrões do MAPA.</p>
+        <div class="project-reg">BR512020000828-3 / BR512020002863-2</div>
+      </div>
+
+    </div>
+    <div class="projects-toggle">
+      <button class="btn-toggle" id="toggleProjects" aria-expanded="false">Mostrar todos os projetos</button>
+    </div>
   </div>
 </section>
 
 <!-- PUBLICAÇÕES -->
-<section class="section" id="publicacoes" aria-labelledby="pub-t">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="pub-t">Publicações</h2>
-      <p>15 publicações entre artigos científicos, artigos técnicos para o setor e um e-book.</p>
-    </div>
-    <div class="pubs">
-      <div class="pub-year">2025</div>
-      <ul class="pub-group">
-        <li><h3>Tecnologia e inovação na fabricação de queijos em menor escala</h3><p class="pub-venue">Revista Técnica da Agroindústria, novembro</p><p>Equipamento automatizado de baixo custo para queijo frescal, com controle de temperatura e agitação.</p></li>
-        <li><h3>Sistema automatizado de fertirrigação no cultivo de tomate grape</h3><p class="pub-venue">Caderno Pedagógico, setembro</p><p>O sistema inteligente teve o dobro de eficiência por litro aplicado e reduziu em 70% o volume total de água e nutrientes.</p></li>
-        <li><h3>Monitorização da umidade do solo para manejo racional da irrigação por pivô central</h3><p class="pub-venue">Caderno Pedagógico, setembro</p><p>Sensores IoT para monitoramento contínuo da umidade do solo.</p></li>
-        <li><h3>Qualidade de frutos de tomate grape em fertirrigação automatizada e convencional</h3><p class="pub-venue">Caderno Pedagógico, setembro</p><p>Comparação entre o sistema SAFERT, controlado por sensores, e a programação fixa convencional.</p></li>
-        <li><h3>Impacto de um sistema inteligente de fertirrigação no controle hídrico e nutricional do tomate grape</h3><p class="pub-venue">Caderno Pedagógico, setembro</p><p>Efeito do sistema inteligente no uso de água e nutrientes.</p></li>
-        <li><h3>Visão computacional em segurança de alimentos: do campo à mesa</h3><p class="pub-venue">Food Safety Brazil, julho</p><p>Análise de imagens com IA para avaliação não destrutiva e em tempo real dos alimentos.</p></li>
-        <li><h3>Inteligência artificial na qualidade e segurança dos alimentos</h3><p class="pub-venue">Portal eFOOD, julho</p><p>Técnicas de IA para controle de qualidade na indústria de alimentos.</p></li>
-        <li><h3>Como a IA e a visão computacional auxiliam nos processos industriais?</h3><p class="pub-venue">MilkPoint, julho</p><p>Monitoramento e avaliação automatizada de qualidade na indústria de laticínios.</p></li>
-        <li><h3>Visão computacional e IA: os novos olhos da cadeia leiteira</h3><p class="pub-venue">MilkPoint, junho</p><p>Monitoramento animal e controle de qualidade em lácteos.</p></li>
-        <li><h3>Inteligência artificial na fruticultura: perspectivas e desafios para o futuro</h3><p class="pub-venue">Revista da Fruta, junho</p><p>Panorama da IA na fruticultura: detecção de doenças, classificação e otimização produtiva.</p></li>
-      </ul>
-
-      <div class="pub-year">2024</div>
-      <ul class="pub-group">
-        <li><h3>Data set on soil physicochemical parameters, biomass accumulation and carbon credit generation in different management systems in Rio Verde, GO, Brazil</h3><p class="pub-venue">ScienceDirect, agosto</p><p>Conjunto de dados de solo, biomassa e estoque de carbono em sistemas de manejo do Cerrado.</p></li>
-      </ul>
-
-      <div class="pub-year">2022</div>
-      <ul class="pub-group">
-        <li><h3>G-SOJA: website with prediction on soybean classification using machine learning</h3><p class="pub-venue">EAgri, Engenharia Agrícola, março</p><p>Plataforma web com machine learning para classificação de soja.</p></li>
-      </ul>
-
-      <div class="pub-year">2021</div>
-      <ul class="pub-group">
-        <li><h3>Analysis and gradual modeling of an application for classification of soybeans, corn, beans and sorghum grains</h3><p class="pub-venue">Research, Society and Development, maio</p><p>Aplicativo de classificação de grãos conforme as normas do MAPA.</p></li>
-        <li><h3>E-book Aplicativo G-Grãos: o passo a passo da classificação vegetal e de sua informatização</h3><p class="pub-venue">Pedro e João Editora, março</p><p>Guia da classificação de soja, milho, feijão e sorgo e de sua informatização.</p></li>
-      </ul>
-
-      <div class="pub-year">2020</div>
-      <ul class="pub-group">
-        <li><h3>iGrãos: development of chatbot in social networks for soy classification for soybean farmers</h3><p class="pub-venue">Research, Society and Development, setembro</p><p>Chatbot para classificação de soja e cálculo de descontos na carga, conforme o MAPA.</p></li>
-      </ul>
+<section class="section" id="publicacoes">
+  <div class="section-inner reveal">
+    <div class="section-label">// publicações</div>
+    <div class="section-title">Produção <span class="thin">Científica</span><div class="section-divider"></div></div>
+    <div class="pub-list">
+      <div class="pub-item"><div class="pub-num">01</div><div class="pub-info"><h4>Tecnologia e Inovação na Fabricação de Queijos em Menor Escala</h4><p>Equipamento automatizado de baixo custo para fabricação de queijo frescal com controle de temperatura e agitação.</p></div><div class="pub-journal">Revista Técnica da Agroindústria<span class="pub-date">Nov/2025</span></div></div>
+      <div class="pub-item"><div class="pub-num">02</div><div class="pub-info"><h4>Sistema Automatizado de Fertirrigação no Cultivo de Tomate Grape</h4><p>Sistema inteligente com o dobro de eficiência por litro e redução de 70% no volume total de água e nutrientes.</p></div><div class="pub-journal">Caderno Pedagógico<span class="pub-date">Set/2025</span></div></div>
+      <div class="pub-item"><div class="pub-num">03</div><div class="pub-info"><h4>Monitorização da Umidade do Solo para Manejo Racional da Irrigação por Pivô Central</h4><p>Sensores IoT para monitoramento contínuo da umidade do solo.</p></div><div class="pub-journal">Caderno Pedagógico<span class="pub-date">Set/2025</span></div></div>
+      <div class="pub-item"><div class="pub-num">04</div><div class="pub-info"><h4>Qualidade de Frutos de Tomate Grape em Fertirrigação Automatizada e Convencional</h4><p>Comparação entre o sistema SAFERT, controlado por sensores, e a programação fixa convencional.</p></div><div class="pub-journal">Caderno Pedagógico<span class="pub-date">Set/2025</span></div></div>
+      <div class="pub-item"><div class="pub-num">05</div><div class="pub-info"><h4>Impacto de um Sistema Inteligente de Fertirrigação no Controle Hídrico e Nutricional do Tomate Grape</h4><p>Efeito do sistema inteligente no uso de água e nutrientes.</p></div><div class="pub-journal">Caderno Pedagógico<span class="pub-date">Set/2025</span></div></div>
+      <div class="pub-item"><div class="pub-num">06</div><div class="pub-info"><h4>Visão Computacional em Segurança de Alimentos: do Campo à Mesa</h4><p>IA para avaliação não destrutiva e em tempo real da integridade dos alimentos na cadeia produtiva.</p></div><div class="pub-journal">Food Safety Brazil<span class="pub-date">Jul/2025</span></div></div>
+      <div class="pub-item"><div class="pub-num">07</div><div class="pub-info"><h4>Inteligência Artificial na Qualidade e Segurança dos Alimentos</h4><p>Técnicas de IA para controle de qualidade e segurança alimentar na indústria.</p></div><div class="pub-journal">Portal eFOOD<span class="pub-date">Jul/2025</span></div></div>
+      <div class="pub-item"><div class="pub-num">08</div><div class="pub-info"><h4>Como a IA e a Visão Computacional Auxiliam nos Processos Industriais?</h4><p>Monitoramento automatizado e avaliação de qualidade na indústria de laticínios.</p></div><div class="pub-journal">MilkPoint<span class="pub-date">Jul/2025</span></div></div>
+      <div class="pub-item"><div class="pub-num">09</div><div class="pub-info"><h4>Visão Computacional e IA: os Novos Olhos da Cadeia Leiteira</h4><p>Visão computacional aplicada ao monitoramento animal e ao controle de qualidade em lácteos.</p></div><div class="pub-journal">MilkPoint<span class="pub-date">Jun/2025</span></div></div>
+      <div class="pub-item"><div class="pub-num">10</div><div class="pub-info"><h4>Inteligência Artificial na Fruticultura: Perspectivas e Desafios para o Futuro</h4><p>Panorama sobre IA na fruticultura: detecção de doenças, classificação e otimização produtiva.</p></div><div class="pub-journal">Revista da Fruta<span class="pub-date">Jun/2025</span></div></div>
+      <div class="pub-item"><div class="pub-num">11</div><div class="pub-info"><h4>Data Set on Soil Physicochemical Parameters, Biomass Accumulation and Carbon Credit Generation</h4><p>Dataset de parâmetros do solo e créditos de carbono em sistemas de manejo no Cerrado.</p></div><div class="pub-journal">ScienceDirect<span class="pub-date">Ago/2024</span></div></div>
+      <div class="pub-item"><div class="pub-num">12</div><div class="pub-info"><h4>G-SOJA — Website with Prediction on Soybean Classification Using Machine Learning</h4><p>Plataforma web com machine learning para classificação automatizada de soja.</p></div><div class="pub-journal">EAgri – Engenharia Agrícola<span class="pub-date">Mar/2022</span></div></div>
+      <div class="pub-item"><div class="pub-num">13</div><div class="pub-info"><h4>Analysis and Gradual Modeling of an Application for Classification of Grains</h4><p>Aplicativo para classificação de soja, milho, feijão e sorgo conforme as normas do MAPA.</p></div><div class="pub-journal">Research, Society and Development<span class="pub-date">Mai/2021</span></div></div>
+      <div class="pub-item"><div class="pub-num">14</div><div class="pub-info"><h4>E-book Aplicativo G-Grãos</h4><p>Guia da classificação vegetal e de sua informatização para soja, milho, feijão e sorgo.</p></div><div class="pub-journal">Pedro e João Editora<span class="pub-date">Mar/2021</span></div></div>
+      <div class="pub-item"><div class="pub-num">15</div><div class="pub-info"><h4>iGrãos: Development of Chatbot for Soy Classification</h4><p>Chatbot para classificação de soja e cálculo de descontos na carga, conforme o MAPA.</p></div><div class="pub-journal">Research, Society and Development<span class="pub-date">Set/2020</span></div></div>
     </div>
   </div>
 </section>
 
-<!-- FORMAÇÃO -->
-<section class="section" id="formacao" aria-labelledby="form-t">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="form-t">Formação</h2>
-      <p>Formação acadêmica e certificações técnicas.</p>
-    </div>
-    <div class="edu">
-      <article>
-        <h3>Mestrado em Tecnologia de Alimentos</h3>
-        <p class="edu-meta">IF Goiano, Campus Rio Verde. Fevereiro de 2024 a março de 2026, concluído.</p>
-        <p>Sistema espectral IoT de baixo custo para análise não destrutiva de grãos com machine learning: compressão espectral, validação metrológica e detecção de anomalias.</p>
-      </article>
-      <article>
-        <h3>Tecnologia em Análise e Desenvolvimento de Sistemas</h3>
-        <p class="edu-meta">IF Goiano, Campus Iporá. 2017 a 2021.</p>
-        <p>Trabalho de conclusão: chatbot para classificação de soja (iGrãos), <a href="https://rsdjournal.org/index.php/rsd/article/view/8558" target="_blank" rel="noopener">publicado na Research, Society and Development</a>.</p>
-      </article>
-    </div>
-
-    <div class="scores">
-      <h3>Notas de destaque na graduação</h3>
-      <table>
-        <thead><tr><th>Disciplina</th><th>Nota</th><th>Data</th></tr></thead>
-        <tbody>
-          <tr><td>Matemática</td><td class="grade">10</td><td class="num">mai 2021</td></tr>
-          <tr><td>Inteligência Artificial</td><td class="grade">10</td><td class="num">nov 2020</td></tr>
-          <tr><td>PHP</td><td class="grade">9,7</td><td class="num">nov 2019</td></tr>
-          <tr><td>Java</td><td class="grade">9,1</td><td class="num">jun 2019</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="certs">
-      <h3>Certificações</h3>
-      <table>
-        <thead><tr><th>Certificação</th><th class="issuer-col">Instituição</th><th>Ano</th></tr></thead>
-        <tbody>
-          <tr><td>Extensão em Neurociência do Desenvolvimento</td><td class="issuer-col">PUCRS</td><td class="num">2025</td></tr>
-          <tr><td>Inteligência Artificial aplicada à Visão Computacional</td><td class="issuer-col">Facti</td><td class="num">2024</td></tr>
-          <tr><td>Building Video AI Applications at the Edge on Jetson Nano</td><td class="issuer-col">NVIDIA</td><td class="num">2023</td></tr>
-          <tr><td>Jetson AI Specialist Certificate</td><td class="issuer-col">NVIDIA</td><td class="num">2023</td></tr>
-          <tr><td>Geospatial APIs for Data Science Applications in Python</td><td class="issuer-col">Udemy</td><td class="num">2023</td></tr>
-          <tr><td>Getting Started with AI on Jetson Nano</td><td class="issuer-col">NVIDIA</td><td class="num">2022</td></tr>
-          <tr><td>Blockchain Engineer</td><td class="issuer-col">Udemy</td><td class="num">2022</td></tr>
-          <tr><td>Object Detection with YOLO, Darknet, OpenCV and Python</td><td class="issuer-col">Udemy</td><td class="num">2022</td></tr>
-          <tr><td>Professional in Data Science Python</td><td class="issuer-col">Ciência dos Dados</td><td class="num">2022</td></tr>
-          <tr><td>Maratona de Inteligência Artificial, Behind the Code 2020</td><td class="issuer-col">IBM</td><td class="num">2020</td></tr>
-          <tr><td>Node.js</td><td class="issuer-col">Rocketseat</td><td class="num">2020</td></tr>
-          <tr><td>Excel Avançado</td><td class="issuer-col">Cooperativa COMIGO</td><td class="num">2010</td></tr>
-        </tbody>
-      </table>
+<!-- CERTIFICAÇÕES -->
+<section class="section alt" id="certificacoes">
+  <div class="section-inner reveal">
+    <div class="section-label">// certificações</div>
+    <div class="section-title">Certificações <span class="thin">&amp; Formação Complementar</span><div class="section-divider"></div></div>
+    <div class="certs-grid">
+      <div class="cert-item fx-card"><div class="cert-logo other">P</div><div class="cert-info"><h4>Extensão em Neurociência do Desenvolvimento</h4><p>PUCRS · Out/2025</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo other">F</div><div class="cert-info"><h4>IA Aplicada à Visão Computacional</h4><p>Facti · Out/2024</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo nvidia">N</div><div class="cert-info"><h4>Building Video AI at the Edge on Jetson Nano</h4><p>NVIDIA · Jan/2023</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo nvidia">N</div><div class="cert-info"><h4>Jetson AI Specialist Certificate</h4><p>NVIDIA · Jan/2023</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo nvidia">N</div><div class="cert-info"><h4>Getting Started with AI on Jetson Nano</h4><p>NVIDIA · Nov/2022</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo udemy">U</div><div class="cert-info"><h4>Geospatial APIs for Data Science (Python)</h4><p>Udemy · Jan/2023</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo udemy">U</div><div class="cert-info"><h4>Blockchain Engineer</h4><p>Udemy · Set/2022</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo udemy">U</div><div class="cert-info"><h4>Object Detection: YOLO, Darknet, OpenCV, Python</h4><p>Udemy · Mar/2022</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo other">CD</div><div class="cert-info"><h4>Professional in Data Science Python</h4><p>Ciência dos Dados · Fev/2022</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo other">R</div><div class="cert-info"><h4>Node.js</h4><p>Rocketseat · Jul/2020</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo ibm">I</div><div class="cert-info"><h4>Maratona de IA – Behind the Code 2020</h4><p>IBM · Set/2020</p></div></div>
+      <div class="cert-item fx-card"><div class="cert-logo other">C</div><div class="cert-info"><h4>Excel Avançado</h4><p>Cooperativa COMIGO · Jan/2010</p></div></div>
     </div>
   </div>
 </section>
 
 <!-- CONTATO -->
-<section class="contact" id="contato" aria-labelledby="cont-t">
-  <div class="wrap">
-    <h2 id="cont-t">Vamos conversar</h2>
-    <p class="contact-lede">Aberto a projetos de P&amp;D, parcerias e oportunidades remotas ou híbridas.</p>
-    <div class="contact-links">
-      <a class="btn btn-solid" href="mailto:u.carlos3@gmail.com">u.carlos3@gmail.com</a>
-      <a class="btn btn-line" href="https://www.linkedin.com/in/uender-carlos/" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="btn btn-line" href="http://lattes.cnpq.br/3492289901472576" target="_blank" rel="noopener">Currículo Lattes</a>
-      <a class="btn btn-line" href="https://github.com/uendercarlos" target="_blank" rel="noopener">GitHub</a>
-    </div>
-    <div class="footnote">
-      <span>© 2026 Uender Carlos Barbosa, Rio Verde, Goiás</span>
-      <a href="versao-anterior/">Versão anterior desta página</a>
-    </div>
+<footer class="contact" id="contato">
+  <h2>Vamos conversar</h2>
+  <p class="contact-lede">Aberto a projetos de P&amp;D, parcerias e oportunidades remotas ou híbridas.</p>
+  <div class="contact-links">
+    <a class="btn btn-primary" href="mailto:u.carlos3@gmail.com">u.carlos3@gmail.com</a>
+    <a class="btn btn-ghost" href="https://www.linkedin.com/in/uender-carlos/" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="btn btn-ghost" href="http://lattes.cnpq.br/3492289901472576" target="_blank" rel="noopener">Currículo Lattes</a>
+    <a class="btn btn-ghost" href="https://github.com/uendercarlos" target="_blank" rel="noopener">GitHub</a>
   </div>
-</section>
-
-</main>
+  <div class="footnote">
+    <span>© 2026 Uender Carlos Barbosa · Rio Verde, GO</span>
+    <a href="versao-anterior/">Versão anterior desta página</a>
+  </div>
+</footer>
 
 <dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
   <img id="lightboxImg" src="" alt="">
-  <div class="lightbox-bar">
-    <span id="lightboxCap"></span>
-    <button type="button" id="lightboxClose">Fechar</button>
-  </div>
+  <div class="lightbox-bar"><span id="lightboxCap"></span><button type="button" id="lightboxClose">Fechar</button></div>
 </dialog>
 
+<script src="vendor/three.min.js"></script>
 <script>
-// Menu no celular
-const toggle = document.getElementById('navToggle');
-const links = document.getElementById('navLinks');
-toggle.addEventListener('click', () => {
-  const open = links.classList.toggle('open');
-  toggle.setAttribute('aria-expanded', open);
-});
-links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-  links.classList.remove('open');
-  toggle.setAttribute('aria-expanded', 'false');
-}));
+(() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
 
-// Link ativo conforme a rolagem
-const navAnchors = [...links.querySelectorAll('a')];
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      navAnchors.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
-    }
+  // ── Menu no celular ──
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open);
   });
-}, { rootMargin: '-45% 0px -50% 0px' });
-document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }));
 
-// Ampliar imagens dos protótipos
-const box = document.getElementById('lightbox');
-const boxImg = document.getElementById('lightboxImg');
-const boxCap = document.getElementById('lightboxCap');
-document.querySelectorAll('.shot button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const img = btn.querySelector('img');
+  // ── Link ativo conforme a rolagem ──
+  const anchors = [...navLinks.querySelectorAll('a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) anchors.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('section[id], footer[id]').forEach(s => spy.observe(s));
+
+  // ── Revelar seções e desenhar o espectro ──
+  const revealer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add(e.target.id === 'spectrumBand' ? 'on' : 'visible'); revealer.unobserve(e.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal, #spectrumBand').forEach(el => revealer.observe(el));
+
+  // ── Contadores ──
+  if (!reduceMotion) {
+    document.querySelectorAll('.count').forEach(el => {
+      const to = +el.dataset.to; const start = performance.now(); const dur = 1600;
+      el.textContent = '0';
+      const step = now => {
+        const p = Math.min(1, (now - start) / dur);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  // ── Luz que acompanha o cursor ──
+  const glow = document.getElementById('cursorGlow');
+  if (finePointer && !reduceMotion) {
+    let gx = innerWidth / 2, gy = innerHeight / 2, mx = gx, my = gy;
+    addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+    (function follow() { gx += (mx - gx) * .08; gy += (my - gy) * .08; glow.style.left = gx + 'px'; glow.style.top = gy + 'px'; requestAnimationFrame(follow); })();
+  }
+
+  // ── Cartões: luz e inclinação 3D ──
+  document.querySelectorAll('.fx-card').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', (x * 100) + '%');
+      card.style.setProperty('--my', (y * 100) + '%');
+      if (finePointer && !reduceMotion) card.style.transform = `perspective(900px) rotateX(${(.5 - y) * 7}deg) rotateY(${(x - .5) * 9}deg) translateY(-3px)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+
+  // ── Mostrar todos os projetos ──
+  const tgl = document.getElementById('toggleProjects');
+  tgl.addEventListener('click', () => {
+    const open = tgl.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('[data-extra]').forEach(el => { el.hidden = !open; });
+    tgl.setAttribute('aria-expanded', open);
+    tgl.textContent = open ? 'Mostrar menos' : 'Mostrar todos os projetos';
+  });
+
+  // ── Ampliar imagens ──
+  const box = document.getElementById('lightbox');
+  const boxImg = document.getElementById('lightboxImg');
+  const boxCap = document.getElementById('lightboxCap');
+  document.querySelectorAll('.shot-btn').forEach(btn => btn.addEventListener('click', () => {
     boxImg.src = btn.dataset.full;
-    boxImg.alt = img.alt;
+    boxImg.alt = btn.querySelector('img').alt;
     boxCap.textContent = btn.closest('figure').querySelector('strong').textContent;
-    if (typeof box.showModal === 'function') box.showModal();
-    else window.open(btn.dataset.full, '_blank');
+    if (typeof box.showModal === 'function') box.showModal(); else window.open(btn.dataset.full, '_blank');
+  }));
+  document.getElementById('lightboxClose').addEventListener('click', () => box.close());
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+
+  // ── Cena 3D: Jetson Nano, ESP32 e câmera com luz espectral ──
+  const stage = document.getElementById('stage');
+  const hint = document.getElementById('stageHint');
+  if (!finePointer) hint.textContent = 'arraste para girar';
+  if (!window.THREE) { stage.classList.add('no3d'); return; }
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  catch (err) { stage.classList.add('no3d'); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  camera.position.set(0, 5.2, 11.5);
+  camera.lookAt(0, 0.35, 0);
+
+  const rig = new THREE.Group();
+  rig.scale.setScalar(1.0);
+  rig.position.x = -0.15;
+  scene.add(rig);
+
+  scene.add(new THREE.AmbientLight(0x9ab8d0, 0.55));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 0.95); keyLight.position.set(4, 9, 6); scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0x7c3aed, 0.6); rimLight.position.set(-6, 3, -5); scene.add(rimLight);
+  const pGreen = new THREE.PointLight(0x06d6a0, 2.4, 11); scene.add(pGreen);
+  const pViolet = new THREE.PointLight(0x7c3aed, 2.4, 11); scene.add(pViolet);
+  const pCyan = new THREE.PointLight(0x00b4d8, 1.8, 11); scene.add(pCyan);
+
+  const mat = (color, o = {}) => {
+    const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.55, metalness: 0.1 }, o));
+    m.color = new THREE.Color(color).convertSRGBToLinear();
+    if (o.emissive) m.emissive = new THREE.Color(o.emissive).convertSRGBToLinear();
+    return m;
+  };
+  const addBox = (w, h, d, material, x, y, z, parent) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    m.position.set(x, y, z); parent.add(m); return m;
+  };
+  const addEdges = (mesh, color, opacity) => {
+    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color, transparent: true, opacity })));
+  };
+  const silver = mat(0xc9d1d9, { metalness: 0.9, roughness: 0.25 });
+  const gold = mat(0xf2c14e, { metalness: 1, roughness: 0.3 });
+  const dummy = new THREE.Object3D();
+
+  // Placa Jetson Nano
+  const board = new THREE.Group(); rig.add(board);
+  const pcb = addBox(4.4, 0.12, 3.1, mat(0x0c3a2b, { roughness: 0.75 }), 0, 0, 0, board);
+  addEdges(pcb, 0x06d6a0, 0.55);
+  addBox(2.15, 0.08, 1.55, mat(0x161d2b), -0.35, 0.1, -0.1, board);
+  addBox(2.0, 0.14, 1.42, mat(0x9aa3ad, { metalness: 0.85, roughness: 0.35 }), -0.35, 0.21, -0.1, board);
+  const finMat = mat(0xb9c2cc, { metalness: 0.9, roughness: 0.3 });
+  for (let i = 0; i < 13; i++) addBox(0.05, 0.55, 1.38, finMat, -1.25 + i * 0.15, 0.55, -0.1, board);
+  const fan = new THREE.Group(); fan.position.set(-0.35, 0.9, -0.1); board.add(fan);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 12, 48), mat(0x263142, { metalness: 0.6, roughness: 0.4 }));
+  ring.rotation.x = Math.PI / 2; fan.add(ring);
+  const blades = new THREE.Group(); fan.add(blades);
+  const bladeMat = mat(0x1a2230, { metalness: 0.3, roughness: 0.5 });
+  for (let i = 0; i < 7; i++) {
+    const piv = new THREE.Group(); piv.rotation.y = i * Math.PI * 2 / 7;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.02, 0.15), bladeMat);
+    b.position.x = 0.27; b.rotation.x = 0.4; piv.add(b); blades.add(piv);
+  }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 24), mat(0x06d6a0, { emissive: 0x06d6a0, emissiveIntensity: 0.9 }));
+  blades.add(hub);
+  addBox(0.62, 0.44, 0.64, silver, 1.78, 0.28, -0.95, board);
+  addBox(0.56, 0.36, 0.52, silver, 1.8, 0.24, -0.15, board);
+  addBox(0.56, 0.36, 0.52, silver, 1.8, 0.24, 0.52, board);
+  addBox(0.44, 0.15, 0.3, mat(0x22272e, { metalness: 0.5 }), 0.9, 0.13, 1.4, board);
+  addBox(3.0, 0.1, 0.2, mat(0x0b0b0b), -0.65, 0.11, -1.38, board);
+  const jPins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, 0.22, 0.035), gold, 40);
+  let k = 0;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 20; c++) { dummy.position.set(-2.03 + c * 0.145, 0.24, -1.43 + r * 0.1); dummy.updateMatrix(); jPins.setMatrixAt(k++, dummy.matrix); }
+  board.add(jPins);
+  const ledJ = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), new THREE.MeshBasicMaterial({ color: 0x06d6a0 }));
+  ledJ.position.set(1.95, 0.1, 1.3); board.add(ledJ);
+
+  // Trilhas com pulsos de luz
+  const pulseColors = [0x06d6a0, 0x00b4d8, 0x7c3aed, 0xf59e0b];
+  const tracePaths = [
+    [[-0.7, 0.065, 1.3], [0.1, 0.065, 1.3], [0.35, 0.065, 1.05], [0.75, 0.065, 1.05]],
+    [[2.15, 0.065, 1.2], [1.25, 0.065, 1.2], [1.05, 0.065, 0.9], [1.05, 0.065, -0.6]],
+    [[-2.15, 0.065, -0.7], [-1.7, 0.065, -0.7], [-1.5, 0.065, -1.0], [0.3, 0.065, -1.0]],
+    [[0.3, 0.065, 1.5], [0.3, 0.065, 1.2], [1.55, 0.065, 1.2]]
+  ];
+  const pulses = tracePaths.map((p, i) => {
+    const pts = p.map(a => new THREE.Vector3(a[0], a[1], a[2]));
+    const path = new THREE.CurvePath();
+    for (let j = 0; j < pts.length - 1; j++) path.add(new THREE.LineCurve3(pts[j], pts[j + 1]));
+    board.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x06d6a0, transparent: true, opacity: 0.5 })));
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), new THREE.MeshBasicMaterial({ color: pulseColors[i % pulseColors.length] }));
+    board.add(dot);
+    return { path, dot, speed: 0.22 + i * 0.05, offset: i * 0.27 };
   });
-});
-document.getElementById('lightboxClose').addEventListener('click', () => box.close());
-box.addEventListener('click', e => { if (e.target === box) box.close(); });
+
+  // ESP32
+  const esp = new THREE.Group(); esp.position.set(2.85, 1.3, 0.75); esp.rotation.set(0.45, -0.25, 0.18); rig.add(esp);
+  const espPcb = addBox(1.55, 0.07, 0.72, mat(0x1b2a55, { roughness: 0.6 }), 0, 0, 0, esp);
+  addEdges(espPcb, 0x00b4d8, 0.8);
+  addBox(0.82, 0.12, 0.56, silver, -0.25, 0.095, 0, esp);
+  const antPts = [];
+  for (let i = 0; i < 9; i++) antPts.push(new THREE.Vector3(i % 2 ? 0.62 : 0.34, 0.04, -0.27 + i * 0.068));
+  esp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(antPts), new THREE.LineBasicMaterial({ color: 0xf2c14e })));
+  const ePins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 0.16, 0.03), gold, 30);
+  k = 0;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 15; c++) { dummy.position.set(-0.7 + c * 0.1, -0.1, r ? 0.33 : -0.33); dummy.updateMatrix(); ePins.setMatrixAt(k++, dummy.matrix); }
+  esp.add(ePins);
+  const ledE = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), new THREE.MeshBasicMaterial({ color: 0x00b4d8 }));
+  ledE.position.set(0.5, 0.06, 0.22); esp.add(ledE);
+
+  // Câmera com feixes espectrais
+  const cam = new THREE.Group(); cam.position.set(-2.75, 2.05, 1.15); cam.rotation.set(0, 0, 0.55); rig.add(cam);
+  const camPcb = addBox(0.72, 0.05, 0.72, mat(0x1b2a55), 0, 0, 0, cam);
+  addEdges(camPcb, 0x7c3aed, 0.9);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.32, 32), mat(0x111418, { metalness: 0.6, roughness: 0.3 }));
+  lens.position.y = -0.18; cam.add(lens);
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.16, 32), new THREE.MeshBasicMaterial({ color: 0x8b5cf6, side: THREE.DoubleSide }));
+  glass.rotation.x = Math.PI / 2; glass.position.y = -0.345; cam.add(glass);
+  const beamColors = [0x7c3aed, 0x3b82f6, 0x00b4d8, 0x06d6a0, 0xfacc15, 0xf59e0b, 0xf43f5e];
+  const beams = beamColors.map((c, i) => {
+    const piv = new THREE.Group(); piv.position.y = -0.35;
+    piv.rotation.z = (i - 3) * 0.055;
+    piv.rotation.x = (i - 3) * 0.02;
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.4, 2.0, 32, 1, true),
+      new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+    );
+    cone.position.y = -1.0; piv.add(cone); cam.add(piv);
+    return cone;
+  });
+
+  // Bandeja de amostra com grãos iluminados pela luz espectral
+  const tray = new THREE.Group(); tray.position.set(-1.55, 0.07, 1.15); board.add(tray);
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.05, 40), mat(0x0f172a, { metalness: 0.4, roughness: 0.2 }));
+  tray.add(dish);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.025, 8, 40), mat(0x94a3b8, { metalness: 0.8, roughness: 0.3 }));
+  rim.rotation.x = Math.PI / 2; rim.position.y = 0.03; tray.add(rim);
+  const grainGeo = new THREE.SphereGeometry(0.045, 10, 8);
+  const grainCols = [0xe9c46a, 0xd4a373, 0xc08552, 0xf2d492, 0xb5835a];
+  const grains = new THREE.InstancedMesh(grainGeo, new THREE.MeshStandardMaterial({ roughness: 0.6 }), 60);
+  for (let i = 0; i < 60; i++) {
+    const a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * 0.42;
+    dummy.position.set(Math.cos(a) * rr, 0.05, Math.sin(a) * rr);
+    dummy.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+    dummy.scale.set(1.35, 0.85, 1);
+    dummy.updateMatrix(); grains.setMatrixAt(i, dummy.matrix);
+    grains.setColorAt(i, new THREE.Color(grainCols[i % grainCols.length]).convertSRGBToLinear());
+  }
+  dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
+  tray.add(grains);
+  const spot = new THREE.PointLight(0xa78bfa, 0.8, 2.2); spot.position.set(0, 0.6, 0); tray.add(spot);
+
+  // Partículas espectrais
+  const N = 520;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  const palette = [0x7c3aed, 0x3b82f6, 0x00b4d8, 0x06d6a0, 0xfacc15, 0xf59e0b, 0xf43f5e].map(h => new THREE.Color(h));
+  for (let i = 0; i < N; i++) {
+    const a = Math.random() * Math.PI * 2, rr = 2.6 + Math.random() * 3.4;
+    pos[i * 3] = Math.cos(a) * rr; pos[i * 3 + 1] = -0.9 + Math.random() * 3.6; pos[i * 3 + 2] = Math.sin(a) * rr;
+    const cc = palette[i % palette.length]; col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const field = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.05, vertexColors: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+  rig.add(field);
+
+  // Rótulos que acompanham as peças
+  const labels = [
+    { el: document.getElementById('lblJetson'), obj: board, at: new THREE.Vector3(-0.35, 1.25, -0.1) },
+    { el: document.getElementById('lblEsp'), obj: esp, at: new THREE.Vector3(0, 0.35, 0) },
+    { el: document.getElementById('lblCam'), obj: cam, at: new THREE.Vector3(0, 0.35, 0) }
+  ];
+  const v = new THREE.Vector3();
+  function placeLabels(w, h) {
+    labels.forEach(l => {
+      v.copy(l.at); l.obj.localToWorld(v); v.project(camera);
+      const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
+      const lw = l.el.offsetWidth;
+      const left = Math.max(4, Math.min(w - lw - 4, x - lw / 2));
+      l.el.style.transform = `translate(${Math.round(left)}px, ${Math.round(Math.max(4, y - 30))}px)`;
+    });
+  }
+
+  // Interação: mouse, toque e arraste
+  let tx = 0, ty = 0, cx = 0, cy = 0, dragX = 0, dragging = false, lastX = 0;
+  const hero = document.querySelector('.hero');
+  hero.addEventListener('pointermove', e => {
+    const r = stage.getBoundingClientRect();
+    tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width - 0.5));
+    ty = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height - 0.5));
+    if (dragging) { dragX += (e.clientX - lastX) * 0.01; lastX = e.clientX; }
+  });
+  stage.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; });
+  addEventListener('pointerup', () => { dragging = false; });
+  addEventListener('pointercancel', () => { dragging = false; });
+
+  let W = 0, H = 0;
+  function resize() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    if (!W || !H) return;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    camera.position.z = W / H < 0.9 ? 15 : (W / H < 1.2 ? 12.5 : 11.5);
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  const clock = new THREE.Clock();
+  function render(t) {
+    cx += (tx - cx) * 0.05; cy += (ty - cy) * 0.05;
+    rig.rotation.y = -0.5 + Math.sin(t * 0.22) * 0.22 + cx * 0.7 + dragX;
+    rig.rotation.x = 0.06 + cy * 0.22;
+    rig.position.y = Math.sin(t * 0.8) * 0.08;
+    blades.rotation.y = t * 7;
+    esp.position.y = 1.3 + Math.sin(t * 1.1 + 1) * 0.12;
+    cam.position.y = 2.05 + Math.sin(t * 0.9 + 2) * 0.1;
+    beams.forEach((b, i) => { b.material.opacity = 0.08 + 0.07 * (0.5 + 0.5 * Math.sin(t * 2 + i * 0.7)); });
+    pulses.forEach(p => { p.dot.position.copy(p.path.getPointAt((t * p.speed + p.offset) % 1)); });
+    ledJ.material.color.setHSL(0.45, 0.9, 0.35 + 0.25 * Math.abs(Math.sin(t * 2)));
+    spot.color.setHSL((t * 0.08) % 1, 0.8, 0.6);
+    field.rotation.y = t * 0.05;
+    pGreen.position.set(Math.cos(t * 0.5) * 4.5, 2.6, Math.sin(t * 0.5) * 4.5);
+    pViolet.position.set(Math.cos(t * 0.5 + 2.1) * 4.5, 1.8, Math.sin(t * 0.5 + 2.1) * 4.5);
+    pCyan.position.set(Math.cos(t * 0.5 + 4.2) * 4.5, 3.2, Math.sin(t * 0.5 + 4.2) * 4.5);
+    renderer.render(scene, camera);
+    placeLabels(W, H);
+  }
+
+  let running = false, raf = 0;
+  function loop() { render(clock.getElapsedTime()); raf = requestAnimationFrame(loop); }
+  if (reduceMotion) {
+    render(2.0); stage.classList.add('ready');
+    addEventListener('resize', () => render(2.0));
+  } else {
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) { running = true; loop(); }
+      else if (!e.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }
+    }).observe(stage);
+    setTimeout(() => stage.classList.add('ready'), 600);
+  }
+})();
 </script>
 </body>
 </html>
